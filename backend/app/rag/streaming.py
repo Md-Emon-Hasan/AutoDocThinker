@@ -47,7 +47,7 @@ def _stream_cached(cached_response: dict) -> Iterator[dict]:
 
 def _dispatch_and_build_response(
     rag_service, question, clean_mode, profile, history, metadata_filter, scope
-) -> Iterator[dict | dict]:
+) -> Iterator[dict]:
     """Yields progress events, then a final {'_response': ...} marker
     dict carrying (result, response) for the caller to continue with."""
     merged_filter = {

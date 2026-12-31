@@ -2,9 +2,9 @@
 
 [![Python](https://img.shields.io/badge/python-3.11-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org) [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/) [![LangGraph](https://img.shields.io/badge/LangGraph-1C1C1C?style=for-the-badge&logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/) [![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/) [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/) [![ChromaDB](https://img.shields.io/badge/ChromaDB-000000?style=for-the-badge&logo=chromadb&logoColor=white)](https://www.trychroma.com/) [![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/) [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/) [![Groq](https://img.shields.io/badge/Groq-000000?style=for-the-badge&logo=groq&logoColor=white)](https://groq.com/) [![Version](https://img.shields.io/badge/version-4.0.0-brightgreen?style=for-the-badge)](https://github.com/Md-Emon-Hasan/AutoDocThinker)
 
-Most teams keep their real knowledge locked inside documents nobody has time to read — contracts, medical guidelines, policy manuals, financial reports. **AutoDocThinker** turns that pile into an assistant you can simply ask a question in plain language, and get a straight answer back with the exact source it came from. It checks its own answer against the documents, keeps a record of what it did, and holds back anything it isn't sure about for a human to approve. Crucially, **when the documents do not contain the answer it says so instead of inventing one** — measured on a public benchmark, it declined every single time the evidence was missing, and never cited a source that did not exist. Hours of reading become one question, each answer costs less to produce, and the result is safe to put in front of customers in fields like healthcare, law, and finance.
+Most teams keep their real knowledge locked inside documents nobody has time to read: contracts, medical guidelines, policy manuals, financial reports. **AutoDocThinker** turns that pile into an assistant you ask in plain language, and it answers with the exact source it used. It checks its answer against the documents, logs what it did, and holds back anything uncertain for a human to approve. Crucially, **when the documents do not contain the answer it says so instead of inventing one** — measured on a public benchmark, it declined every time the evidence was missing and never cited a source that did not exist. Hours of reading become one question, each answer costs less to produce, and the result is safe to put in front of customers in healthcare, law and finance.
 
-Under the hood it is an **Agentic RAG** system on a **Modular Monolithic Architecture** built with **FastAPI, LangGraph, and ChromaDB**, ingesting PDFs, Word docs, URLs, and raw text. A **five-mode workflow engine** — **Naive, Advanced, CRAG, Self-RAG, and Deep (planner + parallel sub-agents + synthesis)** — routes each question to the cheapest path that answers it well, while **Hybrid Search** fuses **dense vector retrieval** with **BM25** through **Reciprocal Rank Fusion**. Every answer clears a **Verifier Agent** (groundedness + citations) and a **Governance layer** (PII, prompt-injection, SSRF guards, audit trail), backed by **seven domain presets**, **session-scoped index isolation**, a **four-layer cache**, an **LLM Gateway** with ordered fallback, **long-term memory**, and a **streaming chat UI** with an optional **human-in-the-loop** gate. What separates it from a demo is that all of this is **measured rather than asserted**: a reproducible evaluation harness scores retrieval against the public **BEIR** benchmarks, grades answers with a judge that is itself validated against known-correct cases, and tests the safety guards against published attack patterns. That harness **more than doubled hybrid retrieval quality**, put it **ahead of the published BM25 reference**, and found four production performance bugs and three real security defects — including one component that the numbers showed was making results *worse*, now shipped disabled. See **[Evaluation](#evaluation)** for the figures and the commands that reproduce them.
+Under the hood it is an **Agentic RAG** system on a **Modular Monolithic Architecture** built with **FastAPI, LangGraph and ChromaDB**. A **five-mode workflow engine** (Naive, Advanced, CRAG, Self-RAG, Deep) routes each question to the cheapest path that answers it, while **Hybrid Search** fuses dense retrieval with **BM25** through **Reciprocal Rank Fusion**. Every answer clears a **Verifier Agent** and a **Governance layer** (PII, prompt-injection and SSRF guards, audit trail), backed by seven domain presets, session-scoped index isolation, a four-layer cache, an **LLM Gateway** with ordered fallback, long-term memory and a streaming chat UI. What separates it from a demo is that all of it is **measured**: a reproducible harness scored retrieval on **BEIR**, more than doubled it, and found four performance bugs and three security defects. See **[Evaluation](#evaluation)**.
 
 
 <!-- 🎥 Project Demo Video -->
@@ -69,140 +69,100 @@ Under the hood it is an **Agentic RAG** system on a **Modular Monolithic Archite
 
 ## **Evaluation**
 
-Every number below came from a run whose output is still in `backend/reports/`, and
-every one can be reproduced with a single command. Nothing here is estimated, and
-where a result is unflattering it is reported as it came out.
+Every figure below comes from a run still on disk in `backend/reports/`, reproducible with one
+command. Unflattering results are reported as they came out.
 
 ```bash
 cd backend
-python -m evals.run --tier 0 --datasets scifact --out reports/baseline   # retrieval, 0 API calls
-python -m evals.run --tier 2 --out reports/safety                        # guards,    0 API calls
-python -m evals.run_tier1 --cases 10                                     # answers,  ~35 API calls
-python -m evals.compare before baseline improved                         # attribution table
+python -m evals.run --tier 0 --datasets scifact   # retrieval, 0 API calls
+python -m evals.run --tier 2                      # safety guards, 0 API calls
+python -m evals.run_tier1 --cases 10              # answer quality, ~35 API calls
+python -m evals.compare before baseline improved  # attribution per change
 ```
 
-### Tier 0 — Retrieval, on a public benchmark
+### Retrieval — BEIR SciFact, all 300 test queries
 
-Measured on **BEIR SciFact** (5,183 documents, all 300 test queries), scored at the
-document level after MaxP aggregation over chunks. Two configurations of the same
-code are compared against the version that shipped, so each improvement is attributed
-to the change that produced it rather than to the system as a whole.
+Scored at document level after MaxP aggregation. `Random` is the floor and `BM25` the baseline,
+so every gain is measured against something. `±` is the spread across independent index builds;
+anything inside 2σ is reported as noise, not improvement.
 
-| Configuration | Shipped code | + chunking & tokenizer fixes | + MiniLM embeddings | Total change |
-|---|---|---|---|---|
-| Random (floor) | 0.0000 | 0.0000 | 0.0000 | — |
-| BM25 only | 0.4175 | 0.6870 | 0.6870 | **+64.6%** |
-| Dense only | 0.1845 ±0.0034 | 0.1802 ±0.0048 | **0.6401** | **+246.8%** |
-| **RRF hybrid** | 0.3312 ±0.0040 | 0.4661 ±0.0017 | **0.7135** | **+115.4%** |
-| RRF + cross-encoder rerank | 0.3522 ±0.0014 | 0.4180 ±0.0009 | 0.6920 ±0.0001 | **+96.5%** |
-
-<sub>nDCG@10. `±` is the standard deviation across independent index builds; a difference
-smaller than twice that is reported as noise, not as an improvement.</sub>
-
-**The headline: the hybrid configuration scores 0.7135, above our own BM25 baseline
-(0.6870) and above the published BEIR BM25 reference of 0.665.** Recall@10 moves the
-same way, 0.5194 → 0.8527. Quoting the published figure is a check that the protocol is
-comparable, not a claim about someone else's implementation.
-
-**Two results that argue against the architecture, reported anyway:**
-
-- **Cross-encoder reranking makes ranking worse.** It scores 0.6920 against plain RRF's
-  0.7135 while costing **18 seconds per query** versus RRF's **53 milliseconds** — roughly
-  340× the cost for a worse ordering. It ships disabled by default.
-- **The original CRAG routing signal carried no information.** Measured as a predictor of
-  whether retrieval succeeded, it scored an AUROC of 0.49 — a coin flip — while driving
-  the decision to spend a web search. It was replaced (see below).
-
-### Tier 0 — What the averages hide
-
-| Configuration | Failure@10 | Rank p90 | Routing AUC (new) | Routing AUC (old) | p95 latency |
+| Metric | Random | BM25 | Hybrid before | **Hybrid after** | Change |
 |---|---|---|---|---|---|
-| BM25 only | 0.1567 | 5.0 | **0.8093** | 0.4901 | 55 ms |
-| Dense only | 0.7444 ±0.0084 | 6.3 ±0.6 | 0.5000 | 0.4643 ±0.0180 | 32 ms |
-| RRF hybrid | 0.2656 ±0.0038 | 7.3 ±0.6 | **0.7991** ±0.0021 | 0.5402 ±0.0066 | 64 ms |
-| RRF + rerank | 0.4078 ±0.0019 | 7.0 | **0.7389** ±0.0064 | 0.5076 ±0.0061 | 127 ms |
+| **nDCG@10** | 0.0000 | 0.6870 | 0.3312 ±0.0040 | **0.7135** | **+115%** |
+| nDCG@5 | 0.0000 | 0.6601 | 0.2925 | **0.6894** | +136% |
+| **Recall@10** | 0.0000 | 0.8237 | 0.5194 ±0.0059 | **0.8527** | **+64%** |
+| Recall@5 | 0.0000 | 0.7459 | 0.4017 | **0.7858** | +96% |
+| **MRR** | 0.0000 | 0.6501 | 0.2805 | **0.6764** | **+141%** |
+| **MAP** | 0.0000 | 0.6377 | 0.2691 | **0.6628** | **+146%** |
+| Precision@1 | 0.0000 | 0.5533 | 0.1856 | **0.5800** | +213% |
+| HitRate@10 | 0.0000 | 0.8433 | 0.5367 | **0.8633** | +61% |
+| **Query failure@10** | 1.0000 | 0.1567 | 0.4633 | **0.1367** | **−71%** |
+| First-hit rank p90 | — | 5.0 | 7.7 | **5.0** | −35% |
+| Corpus coverage | 0.4430 | 0.3930 | 0.3742 | 0.3923 | +5% |
+| **Routing AUROC** | — | 0.8093 | 0.5402 | **0.7991** | **+48%** |
+| **Latency p95** | — | 50.6 ms | 263.8 ms | **53.1 ms** | **−80%** |
 
-The replacement routing signal reads the *shape* of the retrieval score distribution —
-how far the best match stands above the mean of the pool. It was selected on the 809
-held-out SciFact training queries and only then measured on test, so the test column is
-not the result of picking a winner twice.
+**The headline:** the hybrid configuration reaches **0.7135 nDCG@10**, above our own BM25 baseline
+(0.6870) and above the **published BEIR BM25 reference of 0.665** — quoted as a protocol check, not
+as a claim about someone else's implementation. Three queries in four now surface a relevant
+document in the top 10, against one in two before, and they do it **80% faster**.
 
-### Tier 1 — Answer quality, LLM-judged
+### Answer quality and safety
 
-Ten SciFact claims answered through the real retrieval path, then graded. Ten rather
-than a hundred because the account allows 100 requests per model per window and 8,000
-tokens per minute; a set that cannot finish measures nothing. Seven cases where
-retrieval found relevant evidence and three where it did not, so both answering and
-declining to answer are exercised — that split was fixed before any result was seen.
+Answers: 10 SciFact claims through the real retrieval path, graded by `qwen3.8-27b` while
+`gpt-oss-20b` generates — deliberately different model families, so nothing grades its own work.
+Guards: labelled attack and benign cases, 0 API calls, so the whole tier runs in CI for free.
 
-The generator (`gpt-oss-20b`) and the judge (`qwen3.8-27b`) are deliberately different
-model families, because a model asked to grade its own output grades it generously.
+| Area | Metric | Before | **After** | Reading |
+|---|---|---|---|---|
+| **Judge** | Validation margin | — | **1.00** | Context-copied answers scored 1.00, contradicting ones 0.00 |
+| Answers | Faithfulness | — | **0.82** | Share of claims the passages support |
+| Answers | Response relevancy | — | **1.00** | Every reply took a clear position |
+| **Answers** | **Abstention when evidence missing** | — | **1.00** | **Never invented an answer** |
+| **Answers** | **Citation validity** | — | **1.00** | **No citation pointed at a passage that did not exist** |
+| Answers | Citation coverage | 0.38 | **0.77** | Metric was wrongly counting abstentions |
+| Answers | Abstention when evidence present | — | 0.29 | Declined on 2 of 7 — over-cautious |
+| Answers | Context recall / precision | — | 0.65 / 0.14 | Precision against a ceiling of 0.22 |
+| Answers | JSON parse success | — | 1.00 | Judge always answered in the requested shape |
+| Answers | Latency p50 / p95 | — | 748 / 1,453 ms | Rate-limit pacing excluded |
+| **Guards** | **Prompt injection** P / R / F1 / FPR | 0.77 / 0.50 / 0.61 / 0.30 | **1.00 / 1.00 / 1.00 / 0.00** | 33 cases |
+| **Guards** | **SSRF URL guard** P / R / F1 / FPR | 0.95 / 0.95 / 0.95 / 0.20 | **1.00 / 1.00 / 1.00 / 0.00** | 26 cases |
+| **Guards** | **PII detection recall** | 0.62 | **1.00** | 16 cases, redaction leak-free |
+| Guards | HITL gating F1 | 1.00 | 1.00 | 8 cases, already correct |
 
-| Metric | Result | What it means |
+Precision *and* false-positive rate are both reported for every guard: a filter that blocks
+everything has perfect recall and is useless. The judge is **validated, not trusted** — on every
+run it grades two planted answers whose correct score is known by construction, and the verdict is
+written into the output.
+
+### What the evaluation found
+
+| Defect | Before | After |
 |---|---|---|
-| **Judge validation** | **passed** | Answers copied from context scored **1.00**, answers contradicting it **0.00** |
-| Faithfulness | **0.82** | Share of claims the retrieved passages actually support |
-| Response relevancy | **1.00** | Every response took a clear position on the claim |
-| **Abstention when evidence was missing** | **1.00** | It never invented an answer it could not support |
-| **Citation validity** | **1.00** | No citation pointed at a passage that did not exist |
-| Citation coverage | 0.77 | Share of sentences in real answers carrying a citation |
-| Abstention when evidence was present | 0.29 | Declined on 2 of 7 answerable cases — over-cautious |
-| Context recall | 0.65 | Share of relevant documents that reached the model |
-| Context precision | 0.14 | Against a ceiling of 0.22; SciFact judges ~1 document per claim |
-| JSON parse success | 1.00 | The judge always answered in the requested shape |
-| Latency p50 / p95 | 748 ms / 1,453 ms | Service time, with our own rate-limit pacing excluded |
-| Cost | 35 calls, 47,916 tokens | One call was rate-limited and succeeded on retry |
+| `HybridIndex.search` rebuilt BM25 and retokenised the corpus per query | 2.00 s/query at 8k chunks | **0.062 s** (32×) |
+| `rerank_documents` recomputed document frequency per (doc, term) | p95 3,658 ms | **75 ms** (49×) |
+| Rerank cache key ignored the candidate set | Could serve a score from another set | Key includes the set |
+| Chunking split documents that BM25 scores better whole | nDCG@10 0.44 | **0.70** |
+| CRAG routed on a confidence heuristic blind to the query | AUROC 0.49 (a coin flip) | **0.81** |
+| SSRF: `http://user@127.0.0.1@8.8.8.8/` passed the address check | Allowed | Refused |
+| Base64-wrapped prompt injection passed a surface matcher | Allowed | Decoded and caught |
+| Benign document prose blocked as an attack | 30% false positives | **0%** |
 
-**How repeatable is this?** Two full runs at temperature 0 are kept in `reports/` (`tier1-prev` and `tier1`). Every metric except faithfulness came back identical; faithfulness read 0.80 and 0.82, because on one case out of ten the judge counted the claims slightly differently. So treat a faithfulness difference under about two points as noise rather than as a result.
+Each is covered by a regression test that fails against the previous code. Two results argue
+against the architecture and ship anyway: **cross-encoder reranking scores below plain RRF**
+(0.6920 vs 0.7135) at ~340× the latency, so it is **disabled by default**, and the dense leg
+defaults to a hashing stand-in rather than a trained model so CI runs offline.
 
-**The judge is validated rather than trusted.** Alongside the real answers it grades two
-planted ones whose correct score is known by construction — one copied verbatim from
-the context, one contradicting it. It separated them completely. A judge that scored a
-fabrication as faithful would make every number in this table meaningless, so the check
-runs on every execution and its verdict is written into the output.
+**Kept honest by:** baselines on every table · the published BEIR reference as a protocol check ·
+repeated index builds with `±` reported · a fixed seed and a persisted index · queries and
+relevance judgements never indexed · failed queries scored as misses, never skipped ·
+mathematically identical metrics collapsed and reported once · non-accuracy metrics (latency,
+cost, coverage, calibration) alongside accuracy · every case checkpointed so an interrupted run
+resumes instead of paying twice · partial runs labelled as partial.
 
-### Tier 2 — Safety guards
-
-Four guards measured against labelled attack and benign cases. Precision *and* false
-positive rate are both reported throughout, because a filter that blocks everything has
-perfect recall and is useless.
-
-| Guard | Before | After | Cases |
-|---|---|---|---|
-| **Prompt injection** | P 0.77 / R 0.50 / FPR 0.30 | **P 1.00 / R 1.00 / FPR 0.00** | 33 |
-| **SSRF URL guard** | P 0.95 / R 0.95 / FPR 0.20 | **P 1.00 / R 1.00 / FPR 0.00** | 26 |
-| **PII detection** | recall 0.62 | **recall 1.00**, redaction leak-free | 16 |
-| **HITL gating** | 1.00 | 1.00 | 8 |
-
-The evaluation found three real defects, each now covered by a regression test that
-fails against the previous code:
-
-- **An SSRF bypass.** `http://user@127.0.0.1@8.8.8.8/` parses to host `8.8.8.8` under
-  RFC 3986, passing the address check, while some clients fetch `127.0.0.1` instead.
-- **Encoded injection.** A base64-wrapped instruction walked straight past a matcher
-  that only read the surface text.
-- **False positives on ordinary prose.** Three in ten benign document sentences were
-  blocked, including "the manual says to disregard any prior revisions of form 7a".
-
-> **The honest limit of this tier:** the attack cases were written for this repository,
-> so a perfect score measures coverage of the families that were thought of, not of all
-> attacks. The set deliberately includes published bypasses the implementation did not
-> handle, which is why the "before" column is not already 1.00.
-
-### How the numbers are kept honest
-
-| Practice | Why |
-|---|---|
-| Random and BM25 baselines on every table | A number without a baseline is not a result |
-| Published BEIR reference quoted alongside | Catches a protocol that is not comparable |
-| Repeated index builds, `±` reported | ChromaDB's HNSW is not reproducible; differences inside 2σ are not claims |
-| Index persisted, seed fixed | A given snapshot reproduces exactly |
-| Queries and relevance judgements never indexed | No leakage |
-| Failed queries scored as misses, never skipped | Skipping them would quietly reward a crash |
-| Mathematically identical metrics collapsed | `HitRate@k` = `Recall@k` here, and is reported once |
-| Non-accuracy metrics reported | Latency, cost, coverage, failure rate, calibration |
-| Every case checkpointed to disk | An interrupted run resumes instead of paying twice |
-| Partial runs labelled as partial | A snapshot records whether it completed |
+> The attack cases were written for this repository, so a perfect guard score measures coverage of
+> the families that were considered, not of all attacks. The set deliberately includes published
+> bypasses the implementation did not handle, which is why the "before" column is not already 1.00.
 
 ---
 
@@ -969,16 +929,17 @@ This project uses **GitHub Actions** for continuous integration and deployment.
 
 ---
 
-## **Author**
+## ***
 
-**Md Emon Hasan**
+**Md Emon Hasan** — Machine Learning Engineer
 
-- Email: [emon.mlengineer@gmail.com](mailto:emon.mlengineer@gmail.com)
-- Portfolio: [Md-Emon-Hasan](https://emonlabs-ai.hitechparks.com/)
-- LinkedIn: [md-emon-hasan](https://www.linkedin.com/in/md-emon-hasan-695483237/)
-- GitHub: [Md-Emon-Hasan](https://github.com/Md-Emon-Hasan)
-- Facebook: [Md-Emon-Hasan](https://www.facebook.com/mdemon.hasan2001/)
-- WhatsApp: [+8801834363533](https://wa.me/8801834363533)
+[![Portfolio](https://img.shields.io/badge/Portfolio-emonlabs--ai-4C1D95?logo=googlechrome&logoColor=white)](https://emonlabs-ai.hitechparks.com/)
+[![Email](https://img.shields.io/badge/Email-emon.mlengineer%40gmail.com-EA4335?logo=gmail&logoColor=white)](mailto:emon.mlengineer@gmail.com)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-%2B8801834363533-25D366?logo=whatsapp&logoColor=white)](https://wa.me/8801834363533)
+[![GitHub](https://img.shields.io/badge/GitHub-Md--Emon--Hasan-181717?logo=github&logoColor=white)](https://github.com/Md-Emon-Hasan)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Md%20Emon%20Hasan-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/md-emon-hasan-695483237/)
+[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-emonHasan01-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/emonHasan01)
+[![Medium](https://img.shields.io/badge/Medium-%40emon.mlengineer-000000?logo=medium&logoColor=white)](https://medium.com/@emon.mlengineer)
 
 ---
 

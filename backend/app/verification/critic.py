@@ -22,7 +22,7 @@ _JSON_INSTRUCTION = (
 
 _STRICT_RETRY_SUFFIX = (
     "\n\nYour previous response was not valid JSON. Respond again with ONLY "
-    "the JSON object described above -- no other text."
+    "the JSON object described above: no other text."
 )
 
 

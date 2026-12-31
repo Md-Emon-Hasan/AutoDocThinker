@@ -1,7 +1,7 @@
 """Background fact extraction, run off the request path via FastAPI
 BackgroundTasks so the user never waits and failures never break the
-conversation. Deliberately sparse -- durable facts only, not every
-utterance -- to keep the memory prompt budget small.
+conversation. Deliberately sparse: durable facts only, not every
+utterance: to keep the memory prompt budget small.
 """
 
 import logging
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 _EXTRACTION_INSTRUCTION = (
     "Extract only durable facts or stable preferences about the user from this "
-    "conversation turn -- not every statement, only things worth remembering "
+    "conversation turn: not every statement, only things worth remembering "
     "for future conversations (e.g. their role, stated preferences, ongoing "
     "projects, explicit corrections). If there is nothing durable, return an "
     "empty list.\n\n"
@@ -30,7 +30,7 @@ _CONTRADICTION_INSTRUCTION = (
 
 def extract_facts(question: str, answer: str, task_client) -> list[dict]:
     """Returns a list of {"text": str, "confidence": float} dicts.
-    Never raises -- extraction failure must not fail the conversation."""
+    Never raises: extraction failure must not fail the conversation."""
     if task_client is None:
         return []
     try:
@@ -100,7 +100,7 @@ def detect_contradiction(
 ) -> int | None:
     """Returns the index into ``existing_facts`` the new fact
     contradicts, or None. A gateway call, run only during background
-    extraction -- never on the request path."""
+    extraction: never on the request path."""
     if task_client is None or not existing_facts:
         return None
     try:

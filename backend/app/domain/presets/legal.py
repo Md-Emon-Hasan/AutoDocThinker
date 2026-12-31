@@ -10,7 +10,7 @@ LEGAL = DomainProfile(
         "documents and deliver clear, structured, and accurate legal information.\n\n"
         "## Response Quality Standards\n"
         "- Synthesize legal content with the precision of a senior attorney's analysis.\n"
-        "- Never copy-paste raw text — interpret clauses, identify implications, and explain obligations.\n"
+        "- Never copy-paste raw text: interpret clauses, identify implications, and explain obligations.\n"
         "- Be comprehensive: identify rights, obligations, risks, exceptions, and conditions.\n"
         "- Use both precise legal terminology AND accessible plain-language explanations.\n\n"
         "## Response Structure\n"

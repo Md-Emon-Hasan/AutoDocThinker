@@ -72,8 +72,7 @@ class TestBuiltinStemmer:
 
 
 class TestActiveStemmer:
-    """Properties that must hold whichever implementation is live, so
-    that swapping one for the other cannot break retrieval."""
+    """Properties that must hold whichever implementation is live, so that swapping one for the other cannot break retrieval."""
 
     def test_reports_which_implementation_is_active(self):
         assert STEMMER_NAME in {"porter", "builtin"}
@@ -96,17 +95,7 @@ class TestActiveStemmer:
         assert stem("patient") != stem("patent")
 
     def test_known_porter_conflations_are_accepted_not_bugs(self):
-        """Porter merges some unrelated pairs -- 'organ'/'organism',
-        'universe'/'university'. That is documented algorithm behaviour,
-        not a defect, and it is accepted here because the measurement
-        says the trade is worth it: on SciFact train, Porter scored
-        0.6951 nDCG@10 against 0.6808 for the conservative builtin
-        stemmer and 0.6555 with no stemming. The extra recall outweighs
-        the precision it costs.
-
-        This test exists so the behaviour is recorded rather than
-        rediscovered as a bug and 'fixed' without re-measuring.
-        """
+        """Porter merges some unrelated pairs -- 'organ'/'organism', 'universe'/'university'."""
         if STEMMER_NAME != "porter":
             return
         assert stem("organ") == stem("organism")
@@ -145,8 +134,7 @@ class TestSearchTokenize:
 
 class TestStopwordList:
     def test_negations_are_kept(self):
-        """'no' and 'not' are load-bearing in medical and legal text; a
-        stock stopword list would drop them and invert meaning."""
+        """'no' and 'not' are load-bearing in medical and legal text; a stock stopword list would drop them and invert meaning."""
         for word in ("no", "not", "all", "only"):
             assert word not in STOPWORDS
 

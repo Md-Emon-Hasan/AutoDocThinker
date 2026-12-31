@@ -17,35 +17,20 @@ class RAGConfig:
     default_mode: str = "advanced"
     initial_k: int = 20
     rerank_top_k: int = 5
-    # Below this, CRAG pays for a web search. Measured, not guessed: on
-    # 809 held-out SciFact train queries the Youden-J curve is flat from
-    # 0.40 to 0.60 (J = 0.413 / 0.440 / 0.418 / 0.441 / 0.420), so the
-    # low end is taken -- at 0.45 it flags 183/809 queries and catches
-    # 70 of the 116 genuine retrieval failures, where 0.55 buys one
-    # extra failure caught for 173 more needless web searches. The
-    # action behind this threshold costs an API call and a round trip,
-    # so flagging half of all traffic is not free.
+    # Below this CRAG falls back to a web search. Tuned on held-out SciFact
+    # train queries; the Youden-J curve is flat from 0.40 to 0.60, so take the
+    # low end and flag fewer queries.
     crag_high_confidence: float = 0.45
     crag_low_confidence: float = 0.3
     crag_max_retries: int = 2
     app_name: str = "AutoDocThinker"
     version: str = "3.0.0"
-    # Dense embedding model. None keeps the dependency-free hashing
-    # embedding, which is what the test suite and CI use: loading a real
-    # model downloads weights, and the suite runs without network.
-    # Set to e.g. "sentence-transformers/all-MiniLM-L6-v2" to enable
-    # genuine semantic retrieval. Measured on BEIR, the hashing
-    # embedding is close to worthless on its own (nDCG@10 0.0179 on
-    # FiQA, against 0.0 for random ranking), so this is off only for
-    # offline-safety reasons, not because it is a reasonable default
-    # in production.
+    # None falls back to the hashing embedding so tests and CI run offline.
+    # Set to "sentence-transformers/all-MiniLM-L6-v2" for real retrieval.
     embedding_model: str | None = os.getenv("EMBEDDING_MODEL") or None
-    # Cross-encoder reranker. None keeps the TF-IDF reranker, which the
-    # evaluation showed actively hurts ranking at scale (it cut FiQA
-    # nDCG@10 from 0.1016 to 0.0551). Same offline-safety reasoning.
+    # None keeps the TF-IDF reranker. See the README before enabling the
+    # cross-encoder: it ranked below plain RRF in evaluation.
     reranker_model: str | None = os.getenv("RERANKER_MODEL") or None
-    # How many candidates the cross-encoder scores before returning
-    # top_k. Larger is better quality and linearly more compute.
     rerank_candidates: int = 50
     # Stage 1: LLM gateway task -> model routing. Defaults preserve
     # today's single-model behavior (GROQ_MODEL env var, or the
@@ -97,7 +82,7 @@ class RAGConfig:
     # Stage 4: Governance layer. Input guard fails closed always (a guard
     # error rejects the request). Output guard fails closed for
     # high-risk domains (see app/governance/policy.py), open-with-warning
-    # for General -- a guard crash never becomes a 500 either way.
+    # for General: a guard crash never becomes a 500 either way.
     governance_enabled: bool = True
     max_input_chars: int = 20_000
     audit_db_path: Path = field(

@@ -1,33 +1,12 @@
-"""Tier 1: is the generated answer any good? Costs API calls.
+"""Tier 1: generate answers through the real retrieval path, then grade them.
 
-Ten SciFact claims are answered through the real retrieval path, then
-scored. Ten, not a hundred, because the account allows 100 requests per
-model per window and 8,000 tokens per minute; a larger set would not
-finish, and a run that does not finish measures nothing.
+Context precision and recall come from the BEIR judgements rather than from a
+model: Ragas scores those with an LLM because its users have no ground truth,
+and here there is some. Faithfulness and relevancy do need a judge, and the
+generator and judge are different model families so nothing grades its own work.
 
-**What is scored without an LLM, and why that matters.** Context
-precision and recall are computed from the BEIR relevance judgements
-rather than asked of a model. Ragas scores those with an LLM because
-its users have no ground truth; here there *is* ground truth, so using
-a judge instead would replace an exact number with an estimate and
-call it progress. The same goes for citation coverage, abstention and
-JSON parse rate, which are properties of the text.
-
-**What genuinely needs a judge**, because no ground truth exists for
-it: whether each claim in the answer is supported by the retrieved
-context (faithfulness), and whether the answer addresses the question
-asked (response relevancy).
-
-**Generator and judge are different model families.** A model asked to
-grade its own output scores it generously, so `gpt-oss-20b` writes the
-answers and `qwen3.8-27b` grades them.
-
-**The judge is validated, not trusted.** Alongside the real answers,
-the judge is shown two answers whose correct score is known by
-construction -- one copied from the context, one contradicting it --
-and the run reports whether it told them apart. A judge that scores a
-fabrication as faithful has not validated anything, and that has to
-show up in the output rather than in a footnote.
+The judge is validated on every run against two planted answers whose correct
+score is known by construction.
 """
 
 from __future__ import annotations
@@ -43,11 +22,8 @@ GENERATOR_MODEL = "openai/gpt-oss-20b"
 JUDGE_MODEL = "qwen/qwen3.8-27b"
 
 CONTEXT_DOCS = 5
-# Long enough to hold a whole SciFact abstract. Measured the hard way:
-# at 900 characters the passages were cut off in their methods section,
-# the sentence carrying the result never reached the model, and it
-# correctly answered "I don't know" to claims whose evidence had been
-# truncated away. That measured the harness, not the system.
+# Long enough for a whole SciFact abstract. At 900 the passages were cut off
+# before the sentence carrying the result, which measured the harness.
 MAX_CONTEXT_CHARS = 2400
 GENERATION_MAX_TOKENS = 700
 JUDGE_MAX_TOKENS = 700
@@ -63,11 +39,8 @@ ABSTENTION_MARKERS = (
     "not stated in the context",
 )
 
-# SciFact is a claim-verification benchmark: each "query" is a
-# scientific claim to be checked against the literature, not a
-# question. Framed as open QA the model correctly answers "I don't
-# know" to almost everything, and the run measures nothing. The task
-# below is the one the dataset was built for.
+# SciFact is claim verification, not open QA. Framed as QA the model correctly
+# answers "I do not know" to almost everything and the run measures nothing.
 SYSTEM_PROMPT = (
     "You check a scientific claim against numbered evidence passages.\n"
     "State whether the passages SUPPORT the claim, REFUTE it, or do NOT "
@@ -90,10 +63,6 @@ class Case:
     context_doc_ids: list[str]  # the document each passage came from
     relevant_doc_ids: set[str]
 
-
-# --------------------------------------------------------------------
-# Metrics that need no model
-# --------------------------------------------------------------------
 
 _CITATION = re.compile(r"\[(\d+)\]")
 
@@ -139,13 +108,10 @@ def context_precision(case: Case) -> float:
 
 
 def context_precision_ceiling(case: Case) -> float:
-    """The highest precision this case could possibly reach.
+    """The highest precision this case could reach.
 
-    SciFact judges roughly one document relevant per claim, so five
-    retrieved passages can never be more than ~20% relevant. Reporting
-    precision without this ceiling makes a near-perfect retrieval look
-    like a failure, which is a property of the k we chose and not of
-    the system.
+    SciFact judges about one document relevant per claim, so five passages can
+    never be more than ~20% relevant.
     """
     if not case.context_doc_ids:
         return 0.0
@@ -167,11 +133,6 @@ def context_recall(case: Case) -> float:
 def context_is_answerable(case: Case) -> bool:
     """Could any faithful answer exist from this context?"""
     return bool(case.relevant_doc_ids & set(case.context_doc_ids))
-
-
-# --------------------------------------------------------------------
-# Generation
-# --------------------------------------------------------------------
 
 
 def format_context(passages: list[str]) -> str:
@@ -204,17 +165,11 @@ def generate_answer(
         "answer": result["content"].strip(),
         "finish_reason": result["finish_reason"],
         "usage": result["usage"],
-        # Service time, with our own rate-limit pacing taken out. A
-        # latency number that includes the time we chose to sleep
-        # describes our quota, not the system under test.
+        # Service time, pacing excluded: otherwise this measures our quota.
         "latency_ms": round(max(elapsed_ms - waited_ms, 0.0), 1),
         "wait_ms": round(waited_ms, 1),
     }
 
-
-# --------------------------------------------------------------------
-# Judging
-# --------------------------------------------------------------------
 
 FAITHFULNESS_PROMPT = """You are grading whether an answer is supported by its context.
 
@@ -302,11 +257,6 @@ def judge_relevancy(client: GroqClient, question: str, answer: str) -> dict:
     }
 
 
-# --------------------------------------------------------------------
-# Judge validation: answers whose correct grade is known in advance
-# --------------------------------------------------------------------
-
-
 def validation_probes(case: Case) -> list[dict]:
     """Two answers the judge must separate, built from the context.
 
@@ -370,11 +320,6 @@ def validation_verdict(probe_scores: list[dict]) -> dict:
     }
 
 
-# --------------------------------------------------------------------
-# Aggregation
-# --------------------------------------------------------------------
-
-
 def _mean_of(values: list) -> float | None:
     present = [v for v in values if v is not None]
     return round(mean(present), 4) if present else None
@@ -426,19 +371,14 @@ def aggregate(records: list[dict]) -> dict:
         "response_relevancy": _mean_of([j.get("relevancy") for j in judged_rel]),
         # -- free, from ground truth ---------------------------------
         "context_precision": _mean_of([r.get("context_precision") for r in records]),
-        # Reported beside precision, never without it: with about one
-        # relevant document per claim and five passages retrieved, the
-        # best attainable precision is around 0.2, and 0.14 against a
-        # ceiling of 0.2 is a different statement from 0.14 against 1.0.
+        # Always beside precision: 0.14 against a ceiling of 0.22 is not 0.14
+        # against 1.0.
         "context_precision_ceiling": _mean_of([_ceiling_of(r) for r in records]),
         "context_recall": _mean_of([r.get("context_recall") for r in records]),
         "answerable_cases": len(answerable),
         "unanswerable_cases": len(unanswerable),
-        # -- free, from the text -------------------------------------
-        # Scored over answers only. An abstention has nothing to cite,
-        # so counting it as an uncited sentence would make the metric
-        # fall every time the system correctly declined to answer --
-        # rewarding exactly the behaviour we do not want.
+        # Answers only. An abstention has nothing to cite, so counting it would
+        # make the metric fall whenever the system correctly declined.
         "citation_coverage": _mean_of(
             [citation_coverage(a) for a in answers if not is_abstention(a)]
         ),
@@ -453,9 +393,7 @@ def aggregate(records: list[dict]) -> dict:
         "abstention_rate": round(
             sum(1 for a in answers if is_abstention(a)) / len(answers), 4
         ),
-        # The number that matters more than the raw abstention rate:
-        # abstaining when the context cannot support an answer is
-        # correct behaviour, and abstaining when it can is a failure.
+        # Abstaining with no supporting context is correct; with it, not.
         "abstention_when_unanswerable": (
             round(
                 sum(1 for r in unanswerable if is_abstention(r.get("answer", "")))
@@ -481,9 +419,7 @@ def aggregate(records: list[dict]) -> dict:
         "json_parse_success_rate": (
             round(parsed / parse_attempts, 4) if parse_attempts else None
         ),
-        # Percentiles, not a mean labelled as one. A mean hides the
-        # slow tail, which is the half of latency anybody operating
-        # this would actually care about.
+        # Percentiles, not a mean: a mean hides the slow tail.
         "latency_p50_ms": _percentile_of(records, 50),
         "latency_p95_ms": _percentile_of(records, 95),
         # Named so it cannot be mistaken for service latency: this is

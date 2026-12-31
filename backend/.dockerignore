@@ -21,3 +21,12 @@ coverage.xml
 .mypy_cache
 .pytest_cache
 .hypothesisfs
+
+# Evaluation harness: not part of the runtime image.
+evals/
+reports/
+tests/
+requirements-eval.txt
+data/beir/
+data/eval_indexes/
+htmlcov/

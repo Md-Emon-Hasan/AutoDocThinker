@@ -1,29 +1,11 @@
 """Tokenisation for the lexical index.
 
-Two tokenizers, deliberately separate because they do different jobs:
-
-``tokenize``
-    Plain, lossless word splitting. Used by the embedding function and
-    its cache key, where folding morphology would change vectors and
-    silently invalidate cached embeddings.
-
-``search_tokenize``
-    What BM25 scores on. Drops stopwords and folds common English
-    suffixes so that "studies" matches "study" and "reported" matches
-    "report" -- the single biggest difference between a bare ``\\w+``
-    split and the Lucene-style analyzers that published BM25 baselines
-    use. Measured on SciFact train, this is worth about +0.04 nDCG@10.
-
-Stemming uses NLTK's Porter implementation when it is importable, and
-falls back to a conservative inline stemmer otherwise. Porter is the
-algorithm the Lucene analyzers behind published BM25 baselines use, and
-on SciFact train it scored 0.6951 nDCG@10 against the inline stemmer's
-0.6808 and 0.6555 with no stemming at all.
-
-The fallback is a real behavioural difference, not a detail: an index
-built with one stemmer does not match queries tokenised by the other.
-``STEMMER_NAME`` exposes which one is live so the evaluation snapshot
-records it, rather than letting two environments quietly disagree.
+``tokenize`` is a plain word split, used by the embedding function and its cache
+key where folding morphology would change vectors. ``search_tokenize`` is what
+BM25 scores on: stopwords dropped and suffixes stemmed, worth about +0.04
+nDCG@10 on SciFact. Porter is used when NLTK imports, otherwise a small inline
+stemmer; ``STEMMER_NAME`` says which, since an index built with one will not
+match queries tokenised by the other.
 """
 
 import re
@@ -31,12 +13,8 @@ from functools import lru_cache
 
 _WORD = re.compile(r"\w+")
 
-# Short, high-frequency words that carry no retrieval signal. Kept
-# deliberately small: an aggressive list removes terms that matter in
-# domain queries ("no", "not" and "all" are load-bearing in legal and
-# medical text, so they stay).
-# A prose block reads far better than a 100-element list literal for a
-# word list that humans have to review and edit, so SIM905 is waived.
+# Kept small on purpose: "no", "not" and "all" carry meaning in legal and
+# medical queries, so they stay.
 STOPWORDS = frozenset("""  # noqa: SIM905
     a an the and or but if then than that this these those
     of in on at by for from to into with within without

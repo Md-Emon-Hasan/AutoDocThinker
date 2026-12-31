@@ -1,6 +1,6 @@
-# Evaluation — AutoDocThinker
+# Evaluation: AutoDocThinker
 
-Generated 2026-12-31 19:00 from
+Generated 2026-12-31 21:13 from
 `reports/before/evaluation_results.json`
 (commit `ec07db4`, Python 3.11.9,
 seed 0, wall clock 5813.7s,
@@ -118,7 +118,7 @@ Reported identities on this dataset: `query_failure_rate@k` = `1 - hit_rate@k`.
 | Binary relevance judgements | True |
 | Dense index builds | 3 |
 
-Our BM25 baseline measures **0.4175** nDCG@10 against a published BEIR reference of **0.665**. They differ by 0.248, which means this protocol is **not** directly comparable with the leaderboard -- see caveats.
+Our BM25 baseline measures **0.4175** nDCG@10 against a published BEIR reference of **0.665**. They differ by 0.248, which means this protocol is **not** directly comparable with the leaderboard: see caveats.
 
 **Retrieval quality**
 

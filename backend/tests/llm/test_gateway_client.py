@@ -65,9 +65,7 @@ def _no_sleep(monkeypatch):
 
 class TestGatewayEnabledFlag:
     def test_disabled_flag_injects_raw_groq_client(self, monkeypatch):
-        """LLM_GATEWAY_ENABLED=false must yield the exact pre-Stage-1
-        direct-GroqClient object, not a gateway-wrapped one -- this is
-        the reversibility guarantee."""
+        """LLM_GATEWAY_ENABLED=false must yield the exact pre-Stage-1 direct-GroqClient object, not a gateway-wrapped one: this is the reversibility guarantee."""
         monkeypatch.setenv("LLM_GATEWAY_ENABLED", "false")
         container.cache_clear()
         try:

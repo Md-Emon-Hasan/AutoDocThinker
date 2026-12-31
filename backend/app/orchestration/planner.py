@@ -4,13 +4,13 @@ from app.orchestration.models import SubTask
 _PLAN_INSTRUCTION = (
     "Decompose the QUESTION into independent sub-tasks, with an explicit "
     "dependency graph (list which sub-task ids each one must wait for, if "
-    "any -- most should have none, meaning they can run in parallel). Keep "
+    "any: most should have none, meaning they can run in parallel). Keep "
     "the plan small.\n\n"
     'Respond with ONLY a JSON object: {"subtasks": [{"id": <short str>, '
     '"query": <sub-question text>, "depends_on": [<id>, ...]}]}'
 )
 
-# A trivial query needs no decomposition call at all -- spending a
+# A trivial query needs no decomposition call at all: spending a
 # planning call to conclude "no plan is needed" is itself the cost leak
 # the spec warns against.
 _TRIVIAL_MAX_CHARS = 120
@@ -55,7 +55,7 @@ class Planner:
                 id=str(t["id"]),
                 query=str(t["query"]),
                 # Only depend on ids that exist in this same plan, and
-                # never on itself -- an invalid/self reference would
+                # never on itself: an invalid/self reference would
                 # otherwise deadlock the dependency-graph dispatch.
                 depends_on=[
                     str(d)

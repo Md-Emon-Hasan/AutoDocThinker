@@ -1,11 +1,9 @@
-"""Render reports/EVALUATION.md from reports/evaluation_results.json.
+"""Render EVALUATION.md from a snapshot.
 
-    python -m evals.report
+    python -m evals.report --reports reports/<label>
 
-Every number printed here is read from the snapshot file; nothing is
-computed from memory and nothing is typed by hand. If the snapshot is
-missing the command fails rather than emitting a report with gaps, so a
-stale or partial run can never be presented as a complete one.
+Every number is read from the snapshot file. A missing snapshot fails the
+command rather than producing a report with gaps.
 """
 
 from __future__ import annotations
@@ -131,11 +129,8 @@ def lift_cells(baseline: dict, metrics: dict, key: str) -> list[str]:
 def lift_table(configs: dict) -> str:
     """Ranking quality and coverage side by side.
 
-    Both are shown because they can disagree, and the disagreement is
-    the finding: a configuration can surface *more* relevant documents
-    (recall) while ordering them *worse* (nDCG). Reporting only nDCG
-    would hide where the retrieved material actually improved, and
-    reporting only recall would hide that the ordering got worse.
+    Both, because they can disagree: a configuration can surface more relevant
+    documents while ordering them worse.
     """
     baseline = configs.get(BASELINE)
     if not baseline:
@@ -176,7 +171,7 @@ def dataset_section(name: str, payload: dict) -> str:
             if gap <= 0.05
             else (
                 f"They differ by {gap:.3f}, which means this protocol is **not** "
-                "directly comparable with the leaderboard -- see caveats."
+                "directly comparable with the leaderboard: see caveats."
             )
         )
 
@@ -289,7 +284,7 @@ def corpus_sentence(snapshot: dict) -> str:
     listed = " and ".join(f"**{name}**" for name in names) or "no dataset"
     return (
         f"This snapshot covers {listed}. The shipped protocol fixes two BEIR "
-        "benchmarks in advance -- SciFact and FiQA-2018 -- precisely so that the "
+        "benchmarks in advance: SciFact and FiQA-2018: precisely so that the "
         "more flattering one cannot be chosen after the fact; a snapshot holding "
         "fewer than both is a partial run and is reported as one."
     )
@@ -342,7 +337,7 @@ def build_report(snapshot: dict, label: str | None = None) -> str:
         else ""
     )
 
-    return f"""# Evaluation — AutoDocThinker
+    return f"""# Evaluation: AutoDocThinker
 
 Generated {time.strftime('%Y-%m-%d %H:%M', time.localtime())} from
 `{source}`
@@ -422,7 +417,7 @@ def main(argv: list[str] | None = None) -> int:
     snapshot = read_json(snapshot_path)
     if snapshot is None:
         raise ReportError(
-            f"{snapshot_path} is missing or unreadable -- run `python -m evals.run` "
+            f"{snapshot_path} is missing or unreadable: run `python -m evals.run` "
             "first. A report is never written from anything but a real run."
         )
 

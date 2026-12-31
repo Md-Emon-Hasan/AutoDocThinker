@@ -26,7 +26,7 @@ class OutputGuard:
     """Output guard: consumes the Stage 3 verifier result rather than
     making its own LLM call for groundedness. Fails closed for high-risk
     domains, open-with-warning for General. A guard crash never becomes
-    a 500 -- it degrades to the domain's configured fail mode.
+    a 500: it degrades to the domain's configured fail mode.
     """
 
     def check(

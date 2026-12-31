@@ -9,7 +9,7 @@ def require_admin_token(
     """Shared admin-token dependency for destructive/admin endpoints.
 
     If ADMIN_TOKEN is unset, these endpoints must refuse outright (503),
-    not silently allow -- an unset token is a misconfiguration, not an
+    not silently allow: an unset token is a misconfiguration, not an
     open door.
     """
     expected = os.getenv("ADMIN_TOKEN")

@@ -2,7 +2,7 @@
 exactly one real reflection implementation (app/verification/critic.py).
 
 self_rag_critique/self_rag_revise (app/workflows/self_rag/compat.py) were
-already hardcoded stubs before Stage 3 -- never wired into the graph,
+already hardcoded stubs before Stage 3: never wired into the graph,
 never containing real critique logic. There was nothing to extract from
 them; Critic is the first and only real implementation. This test
 confirms both halves: the stubs keep their exact pre-Stage-3 behaviour,
@@ -51,7 +51,7 @@ class TestSelfRAGUnchanged:
         }
         result = run_self_rag(state, _StubRetrieval(), _StubLLM(), _StubProfile())
         assert result["answer"] == "answer to payment terms"
-        # Real reflection (Critic) is not wired into the graph -- decide
+        # Real reflection (Critic) is not wired into the graph: decide
         # -> generate -> END, exactly as before Stage 3.
         assert "critique" not in result
 
@@ -70,6 +70,6 @@ class TestOneRealCriticImplementation:
 
     def test_critic_is_the_only_place_json_verdict_logic_lives(self):
         # self_rag_critique returns a hardcoded string, not a parsed
-        # verdict -- Critic.assess is the sole real implementation.
+        # verdict: Critic.assess is the sole real implementation.
         assert self_rag_critique({})["critique"] == "No issues detected."
         assert not hasattr(self_rag_critique, "assess")

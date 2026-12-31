@@ -32,7 +32,7 @@ def _use_all_cpu_threads() -> int | None:
     Torch defaults to physical cores, which on this 2-core/4-thread
     machine left half the CPU idle: measured 5.34 cross-encoder pairs/s
     at 2 threads against 7.79/s at 4. Set only here, never in the
-    application -- a web server should not grab every core.
+    application: a web server should not grab every core.
     """
     try:
         import torch
@@ -47,6 +47,7 @@ from evals.checkpoint import (  # noqa: E402
     ExclusiveLock,
     LockHeldError,
     atomic_write_json,
+    read_json,
 )
 from evals.datasets import SUPPORTED, BeirDataset, download, load  # noqa: E402
 from evals.ir_metrics import alias_report  # noqa: E402
@@ -57,10 +58,7 @@ from evals.retrieval_eval import (  # noqa: E402
 )
 from evals.safety_eval import run_tier2_safety  # noqa: E402
 
-# Named component sets. The baseline is what the system shipped with and
-# what CI can run offline; 'improved' is the real models. Keeping them
-# named rather than ad-hoc flags means a snapshot records which one
-# produced it.
+# Named component sets so a snapshot records which one produced it.
 PROFILES = {
     "baseline": {"embedding_model": None, "reranker_model": None},
     "improved": {
@@ -104,7 +102,7 @@ def subset(dataset: BeirDataset, limit: int) -> BeirDataset:
     """Deterministically keep the first ``limit`` judged queries.
 
     For a dry run only. The corpus is left whole, so ranking difficulty
-    is unchanged -- shrinking the corpus too would make a dry run look
+    is unchanged: shrinking the corpus too would make a dry run look
     far better than the real thing.
     """
     judged = [q for q in sorted(dataset.qrels) if any(dataset.qrels[q].values())]
@@ -239,10 +237,8 @@ def main(argv: list[str] | None = None) -> int:
     runs_dir = report_root / "runs"
     started = time.perf_counter()
     if args.tier == "2":
-        # Tier 2 measures the guards, which use no retrieval components.
-        # Announcing an embedding model here would attach a provenance
-        # to the safety numbers that had nothing to do with producing
-        # them.
+        # Tier 2 uses no retrieval components, so naming an embedding model here
+        # would attach irrelevant provenance to the safety numbers.
         print("tier 2: safety guards", flush=True)
     else:
         threads = (
@@ -277,10 +273,18 @@ def main(argv: list[str] | None = None) -> int:
 
             if args.rescore:
                 scored = score_persisted_runs(runs_dir, dataset, len(dataset.corpus))
+                # Carry forward what rescoring cannot recompute. Dropping it would
+                # leave a snapshot that no longer says which components produced
+                # the numbers, and nothing in the scores would reveal that.
+                previous = read_json(report_root / "evaluation_results.json") or {}
+                previous = previous.get("datasets", {}).get(name, {})
                 results[name] = {
                     "dataset": dataset.profile(),
                     "aliases": alias_report(dataset.qrels),
                     "configs": scored,
+                    "n_chunks": previous.get("n_chunks"),
+                    "components": previous.get("components"),
+                    "dense_index_builds": previous.get("dense_index_builds"),
                     "rescored_from_disk": True,
                 }
                 for config, metrics in scored.items():

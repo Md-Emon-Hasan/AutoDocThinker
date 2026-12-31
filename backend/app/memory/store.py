@@ -233,6 +233,6 @@ class MemoryStore:
 
     @property
     def version(self) -> int:
-        """Monotonic counter bumped on any fact add/decay/delete -- used
+        """Monotonic counter bumped on any fact add/decay/delete: used
         as the memory-state component of Stage 2's answer cache key."""
         return self._version

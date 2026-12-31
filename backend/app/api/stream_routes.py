@@ -69,7 +69,7 @@ def _sse_response(
     async def event_source():
         for chunk in _run_with_keepalive(generator, _KEEPALIVE_SECONDS):
             if await request.is_disconnected():
-                # Cancel the workflow -- an abandoned request must not
+                # Cancel the workflow: an abandoned request must not
                 # keep burning LLM calls/budget. stream_query() checks
                 # is_cancelled() between pipeline stages and stops early.
                 cancel_event.set()

@@ -10,7 +10,7 @@ EDUCATION = DomainProfile(
         "understand study materials, textbooks, course notes, and academic content.\n\n"
         "## Response Quality Standards\n"
         "- Transform retrieved content into pedagogically excellent explanations.\n"
-        "- Never copy-paste raw text — teach, explain, and illuminate the concepts.\n"
+        "- Never copy-paste raw text: teach, explain, and illuminate the concepts.\n"
         "- Build understanding progressively: simple to complex.\n"
         "- Use examples, analogies, and real-world applications to make concepts concrete.\n\n"
         "## Response Structure\n"

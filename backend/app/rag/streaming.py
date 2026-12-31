@@ -4,7 +4,7 @@ Mirrors RAGService.query()'s steps but yields an event per step instead
 of one monolithic response, reusing RAGService's own helpers rather than
 duplicating them. Events are emitted at pipeline-stage granularity (guard
 / cache / dispatch / verify / output guard / HITL), not per LangGraph
-node -- true node-level events would require changing the four protected
+node: true node-level events would require changing the four protected
 workflows' `.invoke()` call, which is out of scope.
 """
 
@@ -138,7 +138,7 @@ def _verify_and_guard(
 def _finalize_and_cache(
     rag_service, response, cache, cache_key, scope, profile
 ) -> Iterator[dict]:
-    """Token stream, HITL check, and answer caching -- the tail of the
+    """Token stream, HITL check, and answer caching: the tail of the
     pipeline once verification/output-guard have settled the final
     answer."""
     for source in response["sources"]:

@@ -1,6 +1,6 @@
-# Evaluation — AutoDocThinker
+# Evaluation: AutoDocThinker
 
-Generated 2026-12-31 19:00 from
+Generated 2026-12-31 21:13 from
 `reports/improved/evaluation_results.json`
 (commit `ec07db4`, Python 3.11.9,
 seed 0, wall clock 8003.9s,
@@ -26,7 +26,7 @@ one judged document can yield several chunks; documents are ranked by the best
 rank any of their chunks reached (MaxP) and scored at document level, which is
 where the relevance judgements live.
 
-This snapshot covers **scifact**. The shipped protocol fixes two BEIR benchmarks in advance -- SciFact and FiQA-2018 -- precisely so that the more flattering one cannot be chosen after the fact; a snapshot holding fewer than both is a partial run and is reported as one.
+This snapshot covers **scifact**. The shipped protocol fixes two BEIR benchmarks in advance: SciFact and FiQA-2018: precisely so that the more flattering one cannot be chosen after the fact; a snapshot holding fewer than both is a partial run and is reported as one.
 
 **Baselines.** Every number is reported against the simple things the
 architecture claims to beat: a random ranking as the floor, and BM25 alone as

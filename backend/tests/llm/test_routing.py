@@ -40,10 +40,7 @@ class TestResolveModel:
         )
 
     def test_escalation_is_noop_without_explicit_config(self):
-        """Escalation only activates when the caller opts in with an
-        entry in escalated_model_map -- otherwise, even a complexity_hint
-        above threshold changes nothing, preserving today's single-model
-        behavior by default."""
+        """Escalation only activates when the caller opts in with an entry in escalated_model_map: otherwise, even a complexity_hint above threshold."""
         config = RAGConfig(task_model_map={"answer_generation": "base-model"})
         assert (
             resolve_model(TaskCategory.ANSWER_GENERATION, config, complexity_hint=0.99)

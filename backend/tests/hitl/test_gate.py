@@ -1,4 +1,4 @@
-"""Tests for app/hitl/gate.py::HITLGate -- gating per config, off by
+"""Tests for app/hitl/gate.py::HITLGate: gating per config, off by
 default, approve/reject/edit, expiry defaults to reject."""
 
 from app.core.config import RAGConfig

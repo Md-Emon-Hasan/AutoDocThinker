@@ -8,7 +8,7 @@ class WikipediaClient:
 
     search() is a synthetic stub today (no real network call), so
     caching mainly protects a *future* real Wikipedia API call from
-    rate limiting, per the spec -- there's no real external cost to
+    rate limiting, per the spec: there's no real external cost to
     save yet, but the wiring is in place for when there is.
     """
 

@@ -1,32 +1,8 @@
-"""Information-retrieval metrics: pure functions over ranked lists.
+"""Information-retrieval metrics. Pure functions, stdlib only, no I/O.
 
-Nothing here does I/O, calls a model, or imports from ``app``. Every
-metric is a deterministic function of (ranked doc ids, qrels), so a
-scoring bug can be fixed and the whole report recomputed from the run
-files on disk with zero new retrieval and zero API calls.
-
-Conventions, stated explicitly because they decide comparability with
-published BEIR numbers:
-
-* Ranks are 1-indexed. The document at rank 1 gets discount 1/log2(2).
-* nDCG uses the exponential gain ``2**rel - 1`` with discount
-  ``1/log2(rank + 1)``, normalised by the ideal ranking of the same
-  query's judged documents. For **binary** qrels -- which is what
-  SciFact and FiQA ship -- exponential and linear gain are identical
-  (2**1 - 1 == 1), so this choice does not affect those datasets.
-  ``qrels_are_binary`` lets a caller assert that before relying on it.
-* Unjudged documents count as relevance 0 (standard TREC assumption).
-* A query with no relevant document in its qrels is skipped by
-  ``evaluate_run`` rather than scored as 0, and the count of skipped
-  queries is reported.
-
-Known identities, detected and reported rather than silently duplicated
-as two columns (see ``alias_report``):
-
-* ``hit_rate@k == recall@k`` for every k when each query has exactly
-  one relevant document.
-* ``MRR == MAP`` when each query has exactly one relevant document.
-* ``query_failure_rate@k == 1 - hit_rate@k`` always, by definition.
+Ranks are 1-indexed. nDCG uses exponential gain (2**rel - 1) with 1/log2(rank+1)
+discount. Unjudged documents count as non-relevant, and a query the retriever
+failed on is scored as a miss rather than skipped.
 """
 
 from __future__ import annotations
@@ -36,11 +12,6 @@ from collections.abc import Iterable, Mapping, Sequence
 
 Qrels = Mapping[str, Mapping[str, int]]
 Run = Mapping[str, Sequence[str]]
-
-
-# --------------------------------------------------------------------
-# single-query metrics
-# --------------------------------------------------------------------
 
 
 def precision_at_k(ranked: Sequence[str], relevant: set[str], k: int) -> float:
@@ -85,7 +56,7 @@ def average_precision(ranked: Sequence[str], relevant: set[str]) -> float:
 
     Divided by the total number of relevant documents (not by the number
     found), so a retriever that misses relevant documents entirely is
-    penalised -- the standard TREC definition.
+    penalised: the standard TREC definition.
     """
     if not relevant:
         return 0.0
@@ -116,11 +87,6 @@ def ndcg_at_k(ranked: Sequence[str], gains: Mapping[str, int], k: int) -> float:
     if ideal == 0.0:
         return 0.0
     return dcg_at_k(ranked, gains, k) / ideal
-
-
-# --------------------------------------------------------------------
-# qrels helpers
-# --------------------------------------------------------------------
 
 
 def relevant_ids(graded: Mapping[str, int]) -> set[str]:
@@ -157,11 +123,6 @@ def alias_report(qrels: Qrels) -> dict[str, object]:
         "binary_qrels": qrels_are_binary(qrels),
         "aliases": aliases,
     }
-
-
-# --------------------------------------------------------------------
-# metrics that catch what mean accuracy hides
-# --------------------------------------------------------------------
 
 
 def percentile(values: Sequence[float], pct: float) -> float:
@@ -232,11 +193,7 @@ def corpus_coverage(run: Run, corpus_size: int) -> float:
 def roc_auc(scores: Sequence[float], labels: Sequence[int]) -> float | None:
     """AUROC via the Mann-Whitney U identity, ties counted as half.
 
-    Used for score calibration: does a higher top-1 retrieval score
-    actually predict that the top-1 document was relevant? 0.5 means the
-    score carries no information about correctness, which is exactly the
-    failure mode a confidence threshold cannot survive. Returns None
-    when one of the two classes is absent and AUROC is undefined.
+    None when one class is absent and AUROC is undefined.
     """
     positives = [s for s, label in zip(scores, labels) if label == 1]
     negatives = [s for s, label in zip(scores, labels) if label == 0]
@@ -252,10 +209,6 @@ def roc_auc(scores: Sequence[float], labels: Sequence[int]) -> float | None:
     return wins / (len(positives) * len(negatives))
 
 
-# --------------------------------------------------------------------
-# aggregation
-# --------------------------------------------------------------------
-
 DEFAULT_KS: tuple[int, ...] = (1, 5, 10)
 
 
@@ -270,7 +223,7 @@ def evaluate_run(
 
     Queries present in qrels but missing from the run are scored as a
     complete miss (the retriever was asked and returned nothing usable),
-    not skipped -- skipping them would quietly reward a crash.
+    not skipped: skipping them would quietly reward a crash.
     """
     ks = tuple(sorted(set(ks)))
     scored_qids = [qid for qid, graded in qrels.items() if relevant_ids(graded)]

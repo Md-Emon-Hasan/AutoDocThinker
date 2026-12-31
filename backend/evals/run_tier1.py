@@ -4,7 +4,7 @@
     python -m evals.run_tier1                  # the real 10
 
 Resume is the default. Every case is written to disk the moment it
-completes, so an interrupted run -- or an exhausted budget -- loses at
+completes, so an interrupted run: or an exhausted budget: loses at
 most the case in flight, and re-running picks up where it stopped
 instead of paying for the finished ones again.
 
@@ -59,21 +59,16 @@ from evals.run import BACKEND_ROOT, DEFAULT_BEIR_ROOT, DEFAULT_INDEX_ROOT, git_s
 
 CONTEXT_PASSAGES = 5
 DEFAULT_CASES = 10
-# Three calls per case (one generation, two judgements) plus the judge
-# validation probes, with room for a retry or two. Deliberately a hard
+# Three calls per case plus the validation probes, with room for a retry. A hard
 # cap: the account allows 100 requests per model per window.
 DEFAULT_BUDGET = 60
 
 
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 INDEX_NAME = "scifact_all-minilm-l6-v2_b0"
-# Share of cases where retrieval found nothing relevant. Both
-# behaviours have to be exercised or neither can be measured: with
-# only answerable cases nothing tests whether the system refuses to
-# invent an answer, and with only unanswerable ones faithfulness is
-# never scored at all. 30% is chosen before seeing any result and
-# stated here so the split is part of the protocol, not of the
-# findings.
+# Both behaviours have to be exercised: with only answerable cases nothing tests
+# whether the system refuses to invent an answer, and with only unanswerable ones
+# faithfulness is never scored. Fixed before seeing any result.
 UNANSWERABLE_SHARE = 0.3
 SCAN_LIMIT = 120
 
@@ -105,13 +100,8 @@ def _retrieve(dense, sparse, question: str) -> tuple[list[str], list[str]]:
 def build_cases(dataset, index_root: Path, limit: int) -> list[Case]:
     """Retrieve context for a stratified sample of judged claims.
 
-    The retrieval path is the one Tier 0 recommends -- RRF fusion over
-    the MiniLM index, no reranker -- so Tier 1 grades the answers of
-    the system that Tier 0 described rather than of a stand-in that
-    scores a quarter as well.
-
-    Cases are taken in dataset order within each stratum, never chosen
-    by how the answer turned out.
+    Uses the path Tier 0 recommends: RRF over the MiniLM index, no reranker. Cases
+    are taken in dataset order within each stratum, never by how the answer came out.
     """
     chunks = build_chunks(dataset)
     sparse, _ = build_sparse_index(chunks)
@@ -171,9 +161,7 @@ def run_case(client: GroqClient, case: Case) -> dict:
         "finish_reason": generated["finish_reason"],
         "latency_ms": generated["latency_ms"],
         "wait_ms": generated.get("wait_ms"),
-        # Stored per case so the run's cost survives a rescore: a
-        # snapshot whose usage block was rebuilt from zero would
-        # report paid-for cases as free.
+        # Stored per case so the run cost survives a rescore.
         "generation_usage": generated.get("usage"),
         "context": case.context,
         "context_doc_ids": case.context_doc_ids,
@@ -275,10 +263,8 @@ def main(argv: list[str] | None = None) -> int:
             ]
             validation = {"probes": probes, **validation_verdict(probes)}
             n_cases = len(stored)
-            # Carry the original run's cost forward. Rescoring makes no
-            # calls, but overwriting the usage block with zeros would
-            # erase what the cases on disk actually cost -- and a report
-            # claiming a free run would be false.
+            # Carry the original cost forward: zeros here would report paid-for
+            # cases as free.
             previous = read_json(report_root / "tier1_results.json") or {}
             rescored_usage = previous.get("usage")
             print(f"rescored {n_cases} stored case(s), 0 API calls", flush=True)

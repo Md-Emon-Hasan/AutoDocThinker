@@ -133,7 +133,7 @@ class TestExhaustionSynthesizesPartial:
             "policy and explain how they differ from industry standards"
         )
         result = orchestrator.run(long_q, _FakeProfile(), None)
-        # Never continues past budget exhaustion -- some sub-tasks skipped.
+        # Never continues past budget exhaustion: some sub-tasks skipped.
         assert result["skipped"]
         assert "budget" in result
         assert result["budget"]["llm_calls"] >= 3

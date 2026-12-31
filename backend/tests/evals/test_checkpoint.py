@@ -1,9 +1,4 @@
-"""Unit tests for evals.checkpoint.
-
-These pin the three properties the run mechanics exist for: an
-interrupt costs at most one unit, a re-run never redoes finished work,
-and two processes cannot share one output directory.
-"""
+"""Unit tests for evals.checkpoint."""
 
 import json
 import os
@@ -34,8 +29,7 @@ class TestAtomicWrite:
         assert target.is_file()
 
     def test_overwrites_existing_file(self, tmp_path):
-        """os.rename raises on Windows when the destination exists;
-        os.replace is what makes a re-write atomic rather than fatal."""
+        """os.rename raises on Windows when the destination exists; os.replace is what makes a re-write atomic rather than fatal."""
         target = tmp_path / "out.json"
         atomic_write_json(target, {"v": 1})
         atomic_write_json(target, {"v": 2})
@@ -47,8 +41,7 @@ class TestAtomicWrite:
         assert list(tmp_path.glob("*.tmp")) == []
 
     def test_previous_content_survives_a_failed_write(self, tmp_path, monkeypatch):
-        """If serialisation blows up mid-write, the old file must still
-        be intact -- that is the whole point of writing to .tmp first."""
+        """If serialisation blows up mid-write, the old file must still be intact: that is the whole point of writing to .tmp first."""
         target = tmp_path / "out.json"
         atomic_write_json(target, {"v": "good"})
 
@@ -189,8 +182,7 @@ class TestExclusiveLock:
         assert str(os.getpid()) in str(excinfo.value)
 
     def test_a_stale_lock_is_reported_as_stale(self, tmp_path):
-        """A dead holder must be named as dead, so a human can clear it --
-        but the lock is still never stolen automatically."""
+        """A dead holder must be named as dead, so a human can clear it: but the lock is still never stolen automatically."""
         (tmp_path / LOCK_FILENAME).write_text(
             json.dumps({"pid": 2**31 - 1, "host": "gone", "started_at": 0}),
             encoding="utf-8",

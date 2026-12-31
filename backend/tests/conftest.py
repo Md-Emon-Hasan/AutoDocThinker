@@ -7,7 +7,7 @@ import pytest
 
 # Ensure GROQ_API_KEY is always set BEFORE any app imports
 os.environ.setdefault("GROQ_API_KEY", "test-key-for-pytest")
-# Admin-protected endpoints refuse outright when unset -- give the whole
+# Admin-protected endpoints refuse outright when unset: give the whole
 # test suite a stable token so those routes are reachable in tests.
 os.environ.setdefault("ADMIN_TOKEN", "test-admin-token-for-pytest")
 
@@ -89,7 +89,7 @@ def _isolate_governance_and_hitl_stores(tmp_path, monkeypatch):
 
     Without this, every test touching container() would write real
     governance_audit.sqlite3/hitl.sqlite3 files into the repo's data/
-    directory -- the same pollution problem Stage 0 fixed for ChromaDB.
+    directory: the same pollution problem Stage 0 fixed for ChromaDB.
     """
     original_audit_init = AuditLog.__init__
     original_hitl_init = HITLStore.__init__

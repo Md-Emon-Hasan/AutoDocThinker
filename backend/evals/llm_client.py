@@ -1,26 +1,8 @@
-"""A Groq client that spends the budget deliberately.
+"""Groq client with a hard call budget, pacing and honest usage accounting.
 
-Everything here exists because of one measured fact: this account gets
-**100 requests per model per window and 8,000 tokens per minute**. A
-client that fires requests as fast as it can will spend the day's
-allowance on 429s and finish with nothing on disk.
-
-So:
-
-* every call is counted and the running total is readable, because a
-  run that cannot say what it spent cannot be budgeted next time;
-* pacing happens *before* the request, from the token headroom the
-  server last reported, rather than after a rejection;
-* a 429 is honoured at the server's own ``retry-after``, never at a
-  guessed backoff -- the server knows when the window resets and we
-  do not;
-* the full error body is kept, because the part that says which limit
-  was hit is in the body and not in the status line;
-* a hard budget cap refuses the call rather than making it, so an
-  accidental loop cannot drain the quota.
-
-The key is read once and never written anywhere; only its fingerprint
-is recorded, which distinguishes two keys and reveals neither.
+The account allows 100 requests per model per window and 8,000 tokens per
+minute, so calls are paced from the rate-limit headers the server last returned
+rather than retried after rejection. The key is never written anywhere.
 """
 
 from __future__ import annotations
@@ -37,9 +19,7 @@ BASE_URL = "https://api.groq.com/openai/v1"
 USER_AGENT = "AutoDocThinker-Eval/1.0"
 TIMEOUT_SECONDS = 120
 
-# Leave room under the per-minute token ceiling. Running right up to it
-# means the next call's prompt tips over the edge and is rejected, and
-# a rejected call still costs a request from the daily allowance.
+# Headroom under the per-minute ceiling: a rejected call still costs a request.
 TOKEN_SAFETY_MARGIN = 1200
 MAX_RETRIES = 4
 DEFAULT_BUDGET = 60
@@ -226,11 +206,8 @@ class GroqClient:
                 "content": (choice.get("message") or {}).get("content") or "",
                 "finish_reason": choice.get("finish_reason"),
                 "usage": usage,
-                # Time this call spent waiting on our own pacing and on
-                # retries. Reported separately so that a latency figure
-                # describes the service rather than our rate limit:
-                # folding the two together would let a tighter quota
-                # masquerade as a slower model.
+                # Reported apart from latency: folding the two together would let
+                # a tighter quota look like a slower model.
                 "wait_seconds": round(self.usage.seconds_waiting - waited_before, 3),
             }
 

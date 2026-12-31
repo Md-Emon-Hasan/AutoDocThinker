@@ -30,7 +30,7 @@ _NON_RETRYABLE_MARKERS = (
 
 def is_retryable(exc: Exception) -> bool:
     """Retryable: timeout, 429, 5xx, connection error. Not retryable:
-    400/422/auth -- those fail fast rather than cascade down the chain.
+    400/422/auth: those fail fast rather than cascade down the chain.
     Anything unrecognized defaults to non-retryable."""
     if isinstance(exc, (TimeoutError, ConnectionError, OSError)):
         return True

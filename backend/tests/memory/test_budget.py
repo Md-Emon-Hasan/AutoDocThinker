@@ -1,7 +1,7 @@
 """Tests for app/memory/retrieval.py: token cap and ranking.
 
 Caps injected memory by TOKEN COUNT, not record count, and ranks by
-relevance x recency x confidence -- without a hard budget, prompts grow
+relevance x recency x confidence: without a hard budget, prompts grow
 unbounded and every query gets slower and costlier.
 """
 

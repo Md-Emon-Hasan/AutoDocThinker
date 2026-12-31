@@ -1,11 +1,4 @@
-"""Unit tests for evals.retrieval_eval.
-
-The harness drives the project's own retrieval components, so these
-tests check the glue: that chunk-level results are folded back to
-document level correctly, that the signal attributed to CRAG really is
-CRAG's formula, that deterministic configurations are deterministic,
-and that scoring from stored runs reproduces scoring from a live run.
-"""
+"""Unit tests for evals.retrieval_eval."""
 
 import pytest
 
@@ -100,8 +93,7 @@ class TestToDocumentRanking:
 
 
 class TestCragConfidenceMatchesProduction:
-    """The eval must measure the signal production actually routes on,
-    not a lookalike written in the eval folder."""
+    """The eval must measure the signal production actually routes on, not a lookalike written in the eval folder."""
 
     @pytest.mark.parametrize(
         "scores", [[], [5.0], [9.0, 1.0, 1.0], [2.0, 2.0, 2.0], [100.0, 1.0]]
@@ -121,8 +113,7 @@ class TestCragConfidenceMatchesProduction:
 
 
 class TestLegacyConfidenceIsStillMeasured:
-    """The replaced heuristic is scored on the same queries, so the
-    improvement is a measurement rather than a recollection."""
+    """The replaced heuristic is scored on the same queries, so the improvement is a measurement rather than a recollection."""
 
     @pytest.mark.parametrize("n_docs", [0, 1, 3, 6, 10])
     def test_reproduces_the_old_formula(self, n_docs):
@@ -135,9 +126,7 @@ class TestLegacyConfidenceIsStillMeasured:
         assert legacy_crag_confidence(docs) == pytest.approx(round(expected, 3))
 
     def test_the_old_signal_could_not_see_relevance(self):
-        """Same document count, same character count, opposite content
-        -- and an identical score. This is the defect that measured as
-        AUROC 0.4948 and justified replacing it."""
+        """Same document count, same character count, opposite content: and an identical score."""
         answer = "the answer is photosynthesis "
         noise = "zzz qqq www eee rrr ttt yyyy "
         assert len(answer) == len(noise)
@@ -148,8 +137,7 @@ class TestLegacyConfidenceIsStillMeasured:
         assert legacy_crag_confidence(relevant) == legacy_crag_confidence(garbage)
 
     def test_the_new_signal_can_see_the_difference(self):
-        """The replacement reads the score distribution, so the same two
-        pools are no longer indistinguishable."""
+        """The replacement reads the score distribution, so the same two pools are no longer indistinguishable."""
         peaked = [(Document("x", {}), s) for s in (9.0, 1.0, 1.0, 1.0)]
         flat = [(Document("x", {}), 3.0) for _ in range(4)]
         assert crag_confidence(peaked) > crag_confidence(flat)

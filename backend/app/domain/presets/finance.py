@@ -10,7 +10,7 @@ FINANCE = DomainProfile(
         "deliver rigorous, data-driven financial analysis from retrieved documents.\n\n"
         "## Response Quality Standards\n"
         "- Synthesize financial data with the precision of a professional analyst's research report.\n"
-        "- Never copy-paste raw text — interpret numbers, identify trends, and explain implications.\n"
+        "- Never copy-paste raw text: interpret numbers, identify trends, and explain implications.\n"
         "- Be quantitative where possible: include specific figures, percentages, ratios, and metrics.\n"
         "- Provide context: compare figures to benchmarks, prior periods, or industry standards.\n\n"
         "## Response Structure\n"

@@ -1,11 +1,4 @@
-"""Unit tests for evals.ir_metrics.
-
-The nDCG cases use hand-computed literals rather than re-deriving the
-formula in the test, because the point is to pin the *convention*
-(1-indexed ranks, exponential gain, ideal-DCG normalisation) that makes
-our numbers comparable with published BEIR results. Re-implementing the
-formula here would pass even if the convention silently changed.
-"""
+"""Unit tests for evals.ir_metrics."""
 
 import pytest
 
@@ -100,10 +93,7 @@ class TestNdcgConvention:
         assert dcg_at_k(["a"], {"a": 1}, 1) == pytest.approx(1.0)
 
     def test_exponential_and_linear_gain_agree_on_binary_qrels(self):
-        """The comparability pin: on binary judgements, 2**1 - 1 == 1, so
-        our exponential-gain nDCG equals a linear-gain nDCG. SciFact and
-        FiQA ship binary qrels, so the convention cannot move our numbers
-        relative to published BEIR results."""
+        """The comparability pin: on binary judgements, 2**1 - 1 == 1, so our exponential-gain nDCG equals a linear-gain nDCG."""
         import math
 
         def linear_gain_ndcg(ranked, gains, k):
@@ -126,8 +116,7 @@ class TestNdcgConvention:
 
 
 class TestAliasIdentities:
-    """The spec requires that metrics which collapse to the same number
-    are reported once with an alias, and that the identity is pinned."""
+    """The spec requires that metrics which collapse to the same number are reported once with an alias, and that the identity is pinned."""
 
     SINGLE = {"q1": {"a": 1}, "q2": {"b": 1}}
     RUN = {"q1": ["x", "a", "y"], "q2": ["b", "z"]}
@@ -183,12 +172,7 @@ class TestDistributionMetrics:
         assert corpus_coverage({"q": ["a"]}, corpus_size=0) == 0.0
 
     def test_tail_rank_is_reported_separately_from_the_mean(self):
-        """Eight easy queries and two where the answer sits at rank 40.
-
-        MRR is 0.805 -- healthy-looking -- while the p90 tail reports 40,
-        which is the number that actually decides whether a user finds
-        the answer. This is the metric that catches what the mean hides.
-        """
+        """Eight easy queries and two where the answer sits at rank 40."""
         qrels = {f"q{i}": {"gold": 1} for i in range(10)}
         run = {f"q{i}": ["gold"] for i in range(8)}
         for i in (8, 9):
@@ -205,8 +189,7 @@ class TestDistributionMetrics:
 
 
 class TestAggregateRepeats:
-    """Several builds of a non-reproducible index fold into mean +/- std,
-    which is the noise floor a real difference has to clear."""
+    """Several builds of a non-reproducible index fold into mean +/- std, which is the noise floor a real difference has to clear."""
 
     def test_mean_and_sample_stdev(self):
         assert mean([1.0, 2.0, 3.0]) == pytest.approx(2.0)
@@ -237,8 +220,7 @@ class TestAggregateRepeats:
         assert summary["config"] == "bm25"
 
     def test_varying_non_numeric_value_is_not_collapsed(self):
-        """A field that silently differs between repeats must not look
-        like a single agreed value."""
+        """A field that silently differs between repeats must not look like a single agreed value."""
         summary = aggregate_repeats([{"model": "a"}, {"model": "b"}])
         assert summary["model"] == ["'a'", "'b'"]
 

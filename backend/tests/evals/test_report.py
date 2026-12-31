@@ -1,9 +1,8 @@
 """Unit tests for evals.report.
 
-The report is the document a reader trusts, so these tests pin the
-properties that keep it honest: it refuses to render without a real
-snapshot, it never silently turns build-to-build noise into a claimed
-improvement, and a dry run is labelled as one.
+Pins the properties that keep the report honest: it refuses to render without a
+snapshot, never turns build-to-build noise into a claimed improvement, and
+labels a dry run as one.
 """
 
 import json
@@ -135,8 +134,7 @@ class TestLiftTable:
         assert "No BM25 baseline" in lift_table({"dense": {"ndcg@10": 0.3}})
 
     def test_winning_on_recall_while_losing_on_ranking_shows_both(self):
-        """The disagreement is the finding: more relevant documents
-        found, worse order. Reporting one metric would hide half of it."""
+        """The disagreement is the finding: more relevant documents found, worse order."""
         configs = {
             "bm25": {"ndcg@10": 0.4175, "recall@10": 0.4911},
             "rrf": {
@@ -185,9 +183,7 @@ class TestBuildReport:
         assert "are not our results" in report
 
     def test_a_protocol_mismatch_is_announced(self):
-        """A BM25 run far from the published figure means the protocol
-        differs, and the report has to say so instead of implying
-        comparability."""
+        """A BM25 run far from the published figure means the protocol differs, and the report has to say so instead of implying comparability."""
         report = build_report(snapshot(configs={"bm25": {"ndcg@10": 0.20}}))
         assert "not** directly comparable" in report
 
@@ -197,8 +193,7 @@ class TestBuildReport:
 
 
 class TestComponentsCaveats:
-    """A caveat that still calls the embedding a stand-in after the real
-    model was wired in is not a caveat, it is a false statement."""
+    """A caveat that still calls the embedding a stand-in after the real model was wired in is not a caveat, it is a false statement."""
 
     def test_hashing_embedding_is_declared(self):
         text = components_caveats(
@@ -218,8 +213,7 @@ class TestComponentsCaveats:
         assert "hashing-trick embedding" not in text
 
     def test_unrecorded_components_are_treated_as_the_old_defaults(self):
-        """A snapshot predating the components field ran the stand-ins,
-        so silence must not read as "the real model was used"."""
+        """A snapshot predating the components field ran the stand-ins, so silence must not read as "the real model was used"."""
         text = components_caveats(snapshot())
         assert "hashing-trick embedding" in text and "TF-IDF" in text
 

@@ -32,14 +32,10 @@ class RetrievalService:
         return self.reranker_model or "tfidf"
 
     def confidence(self, query: str, metadata_filter: dict | None = None) -> float:
-        """How peaked the lexical retrieval is for this query, in [0, 1).
+        """Confidence from the BM25 leg, in [0, 1).
 
-        Read from the BM25 leg rather than from the fused ranking
-        because RRF replaces scores with reciprocal ranks, which are a
-        property of position, not of match quality -- their top/mean
-        ratio is nearly constant and carries no signal. The BM25 score
-        shape still predicts success of the *fused* result (AUROC 0.76
-        on held-out SciFact test queries); see app/retrieval/confidence.
+        Read from BM25 rather than the fused ranking: RRF replaces scores with
+        reciprocal ranks, whose top/mean ratio is nearly constant.
         """
         if not hasattr(self.index, "search_with_scores"):
             return DEFAULT_CONFIDENCE
@@ -49,11 +45,8 @@ class RetrievalService:
         return confidence_of(scored)
 
     def retrieve(self, query: str, k: int, metadata_filter: dict | None = None) -> list:
-        # Over-fetch so the reranker has something to reorder, but cap
-        # the pool: a cross-encoder scores every candidate against the
-        # query, so depth is paid for linearly in inference. The cap
-        # never goes below k -- a caller asking for k results must still
-        # be able to get k.
+        # Over-fetch for the reranker, but cap the pool: a cross-encoder scores
+        # every candidate, so depth costs linearly. Never below k.
         candidates = max(k, min(k * 3, self.rerank_candidates))
         if self.dense_index is not None:
             # Genuine dense+sparse fusion: two independent result sets,

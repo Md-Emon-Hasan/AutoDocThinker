@@ -17,7 +17,7 @@ def _build_graph(orchestrator, domain_profile):
 
 def run_deep(state: dict, retrieval, llm, domain_profile, orchestrator) -> dict:
     """Planner -> scoped sub-agents -> synthesis (app/orchestration/).
-    A single-node StateGraph -- the real parallel fan-out happens inside
+    A single-node StateGraph: the real parallel fan-out happens inside
     DeepOrchestrator.run(), not as separate graph nodes.
     """
     return _build_graph(orchestrator, domain_profile).invoke(state)

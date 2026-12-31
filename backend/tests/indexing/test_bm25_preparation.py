@@ -238,8 +238,7 @@ class TestFilterScoping:
 
 
 class TestTopKSelection:
-    """Taking the top k must not change which documents come back, only
-    how long it takes to find them."""
+    """Taking the top k must not change which documents come back, only how long it takes to find them."""
 
     def test_ranking_matches_a_full_sort(self):
         index = HybridIndex()
@@ -254,8 +253,7 @@ class TestTopKSelection:
         assert top5 == top40[:5]
 
     def test_ties_keep_insertion_order(self):
-        """Identical scores must resolve deterministically, or two runs
-        over the same index could disagree."""
+        """Identical scores must resolve deterministically, or two runs over the same index could disagree."""
         index = HybridIndex()
         index.add([Document("alpha beta", {"source_id": f"s{i}"}) for i in range(10)])
         first = [d.metadata["source_id"] for d in index.search("alpha", k=4)]

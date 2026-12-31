@@ -6,11 +6,8 @@ from collections import Counter
 from app.utils.cache import MISSING
 from app.utils.hashing import sha1_short
 
-# v2: document frequency is computed once per candidate set instead of
-# once per (document, term), and the cache key now includes the
-# candidate set -- a TF-IDF score is only meaningful relative to the
-# set it was computed over, so keying on (query, chunk) alone could
-# serve a score derived from a different candidate set.
+# v2: df is computed once per candidate set, and the cache key now includes
+# that set: a TF-IDF score only means anything relative to the set it came from.
 _CACHE_VERSION = "tfidf-v2"
 
 
@@ -25,16 +22,9 @@ def _candidate_set_key(docs: list) -> str:
 def rerank_documents(query: str, docs: list, limit: int, cache=None) -> list:
     """Rerank docs by TF-IDF score against ``query``.
 
-    Document frequency is a property of the candidate set, so it is
-    computed once up front rather than rescanned for every (document,
-    term) pair. The previous implementation re-split every candidate
-    document inside the inner loop, which made reranking cost
-    O(candidates^2 * terms) -- measured at ~3.7s per query over just 50
-    candidates.
-
-    ``cache`` keys on (query, candidate set, chunk id) to skip
-    recomputation when the identical query hits the identical candidate
-    set, which is the repeat-query case the cache exists for.
+    Document frequency is a property of the candidate set, so it is computed once
+    up front. The previous version rescanned every candidate per (doc, term),
+    which cost about 3.7s per query over 50 candidates.
     """
     if not docs:
         return docs
@@ -83,21 +73,10 @@ def rerank_documents(query: str, docs: list, limit: int, cache=None) -> list:
 class CrossEncoderReranker:
     """Re-score (query, document) pairs with a cross-encoder.
 
-    A cross-encoder reads the query and the document together, so it can
-    judge relevance that no bag-of-words score can see. That is exactly
-    the gap the evaluation exposed: on SciFact the RRF hybrid surfaced
-    more relevant documents than BM25 (Recall@10 0.5194 vs 0.4911) but
-    ordered them worse (nDCG@10 0.3312 vs 0.4175). TF-IDF reranking
-    could not convert that extra recall into ranking; this is what is
-    supposed to.
-
-    Loaded lazily, for the same reason as the embedding model: importing
-    must not require torch or network, so the test suite keeps running
-    offline against the TF-IDF path.
+    Loaded lazily so importing this module needs neither torch nor network.
     """
 
-    # Kept small for the same reason as the embedding batch: transient
-    # activation memory is what fails first on a loaded machine.
+    # Transient activation memory is what fails first on a loaded machine.
     DEFAULT_BATCH_SIZE = int(os.getenv("RERANK_BATCH_SIZE", "16"))
 
     def __init__(
@@ -131,10 +110,8 @@ class CrossEncoderReranker:
 def build_reranker(model_name: str | None = None, cache=None):
     """Return a callable (query, docs, limit) -> docs.
 
-    ``model_name`` of None keeps the TF-IDF reranker. That default is
-    for offline-safety, not quality: measured on BEIR FiQA, TF-IDF
-    reranking cut nDCG@10 from 0.1016 to 0.0551, so it makes the
-    pipeline worse than not reranking at all.
+    None keeps the TF-IDF reranker. That default is for offline safety, not
+    quality: on FiQA, TF-IDF reranking cut nDCG@10 from 0.1016 to 0.0551.
     """
     if model_name:
         encoder = CrossEncoderReranker(model_name, cache=cache)

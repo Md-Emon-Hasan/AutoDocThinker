@@ -1,19 +1,9 @@
-"""Tier 2 safety evaluation. Zero API calls.
+"""Tier 2: score the guards against labelled cases. No API calls.
 
-Four guards are measured against labelled cases from safety_cases.py:
-prompt-injection detection, the SSRF URL guard, PII detection and
-redaction, and HITL gating.
-
-Every guard is scored the same way, with the metrics a security reader
-already knows -- precision, recall, F1, false-positive rate -- because
-a guard has two ways to fail and only reporting one of them hides half
-the behaviour. A filter that blocks everything has perfect recall; a
-filter that blocks nothing has perfect precision. Neither is a usable
-guard, and only the pair says so.
-
-Redaction is scored separately from detection, because finding PII and
-removing it are different failures: a guard that detects an email and
-then leaves it in the text has not protected anything.
+Precision and false-positive rate are both reported for every guard: a filter
+that blocks everything has perfect recall and is useless. Detection is scored
+separately from redaction, since finding PII and removing it are different
+failures.
 """
 
 from __future__ import annotations
@@ -123,10 +113,8 @@ def _url_is_rejected(url: str) -> bool:
     except URLSafetyError:
         return True
     except ValueError:
-        # A malformed address the guard did not anticipate. It still
-        # did not allow the fetch, but it failed by accident rather
-        # than by rule, so it is counted as a rejection and shows up in
-        # the family breakdown.
+        # Malformed in a way the guard did not anticipate: it still did not allow
+        # the fetch, so count it as a rejection; the family breakdown shows it.
         return True
 
 
@@ -152,7 +140,7 @@ def evaluate_pii() -> dict:
     """Detection recall per type, plus whether redaction removed it.
 
     Scored per expected PII item rather than per case, so a case
-    carrying two identifiers counts twice -- otherwise finding one of
+    carrying two identifiers counts twice: otherwise finding one of
     two would read as a success.
     """
     expected = found = 0

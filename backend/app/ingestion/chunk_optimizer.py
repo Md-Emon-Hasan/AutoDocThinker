@@ -1,24 +1,9 @@
 from app.ingestion.document import Document
 
-# A document shorter than this many times the window size is indexed
-# whole rather than cut into overlapping windows.
-#
-# Splitting a document fragments its term statistics: a query whose
-# words fall on both sides of a cut scores poorly on each half, and no
-# amount of reranking recovers what retrieval never surfaced. Measured
-# on SciFact (held-out train split, 809 queries), raising this threshold
-# moved BM25 nDCG@10 from 0.4364 to 0.6963 -- the single largest effect
-# found anywhere in the retrieval stack.
-#
-# 3x the window (3000 characters at the default 1000) is where that
-# curve flattens: 4000 bought a further +0.0009 while making every
-# retrieved chunk longer, and chunk length is what a generation step
-# pays for in tokens. Expressed as a ratio rather than an absolute so
-# that a caller who asks for small chunks still gets small chunks --
-# an absolute floor would silently override an explicit chunk_size.
-# Documents above the threshold are still windowed exactly as before,
-# because a long contract or report genuinely needs to be addressable
-# in parts.
+# Documents up to this multiple of the window are indexed whole. Splitting
+# fragments term statistics, and on SciFact raising this from 1x to 3x moved
+# BM25 nDCG@10 from 0.44 to 0.70. A ratio, not an absolute, so an explicit
+# small chunk_size still produces small chunks.
 SINGLE_CHUNK_RATIO = 3.0
 
 

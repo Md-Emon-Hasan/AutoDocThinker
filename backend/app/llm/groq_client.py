@@ -27,7 +27,7 @@ class GroqClient:
                 "- Use ## and ### markdown headers to organize sections.\n"
                 "- Use bullet points (-) or numbered lists (1. 2. 3.) for structured information.\n"
                 "- Cite sources as [1], [2], etc. where information comes from specific documents.\n"
-                "- Be comprehensive — cover all relevant aspects found in the documents.\n"
+                "- Be comprehensive: cover all relevant aspects found in the documents.\n"
                 "- End with a brief **Summary** or **Key Takeaways** section if the answer is complex.\n"
                 "- Write in a professional, expert tone."
             )
@@ -47,7 +47,7 @@ class GroqClient:
                     {"role": "system", "content": domain_prompt},
                     {"role": "user", "content": user_content},
                 ],
-                # Stage 2: 0.0 rather than the original 0.3 -- answer
+                # Stage 2: 0.0 rather than the original 0.3: answer
                 # caching requires deterministic generation, and this is
                 # the only answer-generation call site today.
                 temperature=0.0,

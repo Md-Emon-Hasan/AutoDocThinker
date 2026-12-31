@@ -48,17 +48,9 @@ class HybridIndex:
         return json.dumps(metadata_filter, sort_keys=True, default=str)
 
     def _prepare(self, metadata_filter: dict | None) -> tuple[list, list, Any]:
-        """Return (chunks, tokenized, bm25) for the filtered corpus.
+        """Return (chunks, tokenized, bm25) for a filter, building them on demand.
 
-        Restricts the corpus to matching documents BEFORE BM25 scoring:
-        filtering after scoring would compute IDF/avg-doc-len over the
-        wrong corpus (the whole index instead of the scoped subset),
-        silently skewing relevance for any caller that passes a filter.
-        That is why each distinct filter gets its own BM25 model.
-
-        The model and the tokenized corpus are built once per (version,
-        filter), not once per query. Building them inside search() made
-        every query cost O(corpus): ~2.0s per query at 8k chunks.
+        Cached per (version, filter) so search never tokenises the corpus.
         """
         key = self._filter_key(metadata_filter)
         cached = self._prepared.get(key)
@@ -171,15 +163,10 @@ class HybridIndex:
     def search_with_scores(
         self, query: str, k: int = 8, metadata_filter: dict | None = None
     ) -> list[tuple]:
-        """Top-k as ``(document, bm25_score)``, best first.
+        """Top-k as (document, bm25_score), best first.
 
-        The scores are exposed because the *shape* of the score
-        distribution is the one retrieval-quality signal available
-        without a second model: the ratio of the top score to the mean
-        of the pool predicts whether retrieval succeeded with AUROC
-        0.76-0.82, where the heuristic it replaces measured 0.49 (see
-        app/retrieval/confidence.py). Returning only the documents
-        throws that away.
+        Scores are exposed because their distribution is the one retrieval-quality
+        signal available without a second model; see app/retrieval/confidence.py.
         """
         q_tokens = search_tokenize(query)
         if not q_tokens:
@@ -190,16 +177,9 @@ class HybridIndex:
                 return []
             scores = bm25.get_scores(q_tokens)
         query_terms = set(q_tokens)
-        # BM25 scores can legitimately go negative on tiny corpora (a term
-        # appearing in most/all documents gets a negative idf) — that's not
-        # a signal of "no match", so rank by score but only keep documents
-        # that actually contain at least one query term.
-        # Only the top k matter, so take them in O(n log k) instead of
-        # fully ordering the corpus at O(n log n). At 60k chunks a full
-        # sort was the dominant per-query cost. heapq.nlargest is
-        # documented as equivalent to sorted(..., reverse=True)[:k], and
-        # its key-decoration breaks ties on insertion order without ever
-        # comparing the documents themselves.
+        # BM25 can score negative on a small corpus, so rank by score but keep
+        # only documents containing a query term. nlargest, not sort: at 60k
+        # chunks the full sort was the dominant per-query cost.
         ranked = heapq.nlargest(
             k, zip(scores, candidates, tokenized_docs), key=lambda item: item[0]
         )

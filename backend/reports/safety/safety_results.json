@@ -1,6 +1,6 @@
 {
   "api_calls": 0,
-  "git_sha": "ec07db4-dirty",
+  "git_sha": "821bd56-dirty",
   "guards": {
     "api_calls": 0,
     "hitl_gating": {

@@ -1,11 +1,8 @@
 """Unit tests for the Tier 1 generation evaluation. No network.
 
-Tier 1 is the tier that spends money, so the properties pinned here
-are the ones that decide whether a number is worth the calls it cost:
-a failed judge is reported as unparsed rather than defaulted, an
-abstention is scored against whether the context could support an
-answer, a fabricated citation is caught, and the client refuses to
-exceed the budget it was given.
+A failed judge is reported as unparsed rather than defaulted, an abstention is
+scored against whether the context could support an answer, a fabricated citation
+is caught, and the client refuses to exceed its budget.
 """
 
 import pytest
@@ -46,13 +43,11 @@ class TestCitations:
         assert citation_coverage("Alpha [1]. Beta. Gamma [2].") == round(2 / 3, 4)
 
     def test_no_sentences_is_a_gap_not_zero_coverage(self):
-        """An empty answer has no coverage; that is a different fact
-        from an answer that cited nothing."""
+        """An empty answer has no coverage; that is a different fact from an answer that cited nothing."""
         assert citation_coverage("   ") is None
 
     def test_validity_catches_a_reference_to_a_passage_that_does_not_exist(self):
-        """A citation to [9] when five passages were supplied reads as
-        diligence and is a fabrication."""
+        """A citation to [9] when five passages were supplied reads as diligence and is a fabrication."""
         assert citation_validity("Claim [9].", n_passages=5) == 0.0
 
     def test_validity_accepts_references_in_range(self):
@@ -86,9 +81,7 @@ class TestContextMetrics:
         assert context_recall(case(("a", "x"), ("a", "b"))) == 0.5
 
     def test_ceiling_reflects_how_few_documents_are_judged_relevant(self):
-        """With one relevant document and five retrieved, precision can
-        never exceed 0.2, and 0.14 against 0.2 is a different claim
-        from 0.14 against 1.0."""
+        """With one relevant document and five retrieved, precision can never exceed 0.2, and 0.14 against 0.2 is a different claim from 0.14 against 1.0."""
         assert context_precision_ceiling(case(("a", "b", "c", "d", "e"), ("a",))) == 0.2
 
     def test_answerability_is_whether_any_relevant_document_arrived(self):
@@ -129,8 +122,7 @@ class TestJudgeValidation:
         assert verdict["margin"] == 1.0
 
     def test_a_judge_that_does_not_separate_them_is_flagged(self):
-        """Scoring a fabrication as faithful means the faithfulness
-        column is meaningless, and that has to surface in the output."""
+        """Scoring a fabrication as faithful means the faithfulness column is meaningless, and that has to surface in the output."""
         verdict = validation_verdict(
             [
                 {"expected": "high", "faithfulness": 0.5},
@@ -180,8 +172,7 @@ class TestAggregate:
         ]
 
     def test_abstention_is_split_by_whether_an_answer_was_possible(self):
-        """An overall abstention rate cannot distinguish appropriate
-        caution from refusing to use evidence that was right there."""
+        """An overall abstention rate cannot distinguish appropriate caution from refusing to use evidence that was right there."""
         summary = aggregate(self._records())
         assert summary["abstention_when_unanswerable"] == 1.0
         assert summary["abstention_when_answerable"] == 0.0
@@ -192,21 +183,17 @@ class TestAggregate:
         assert summary["json_parse_success_rate"] == 0.75  # 3 of 4
 
     def test_rate_limit_waiting_is_reported_apart_from_latency(self):
-        """Folding our own pacing into latency would let a tighter
-        quota masquerade as a slower model."""
+        """Folding our own pacing into latency would let a tighter quota masquerade as a slower model."""
         summary = aggregate(self._records())
         assert summary["latency_p95_ms"] == 300.0
         assert summary["rate_limit_wait_p95_ms"] == 5000.0
 
     def test_the_precision_ceiling_is_derived_when_absent(self):
-        """So a snapshot written before this metric existed can be
-        rescored from disk instead of paying for the run again."""
+        """So a snapshot written before this metric existed can be rescored from disk instead of paying for the run again."""
         assert aggregate(self._records())["context_precision_ceiling"] == 0.75
 
     def test_citations_are_scored_over_answers_not_abstentions(self):
-        """An abstention has nothing to cite. Counting it as an uncited
-        sentence makes the metric fall every time the system correctly
-        declines to answer, which rewards guessing."""
+        """An abstention has nothing to cite."""
         summary = aggregate(self._records())
         assert summary["cited_answers"] == 1
         assert summary["citation_coverage"] == 1.0
@@ -226,8 +213,7 @@ class TestExtractJson:
         assert extract_json('Sure! {"a": 1} hope that helps') == {"a": 1}
 
     def test_unparseable_is_none_not_a_default_score(self):
-        """Substituting a default would hide a judge that stopped
-        answering in the requested shape."""
+        """Substituting a default would hide a judge that stopped answering in the requested shape."""
         assert extract_json("I cannot comply.") is None
 
     def test_a_json_list_is_not_a_judgement(self):
@@ -252,8 +238,7 @@ class TestParseReset:
         assert parse_reset(value) == pytest.approx(expected)
 
     def test_an_unknown_format_waits_zero_rather_than_crashing(self):
-        """Crashing on an unfamiliar duration would discard a run that
-        was otherwise fine."""
+        """Crashing on an unfamiliar duration would discard a run that was otherwise fine."""
         assert parse_reset("soon") == 0.0
         assert parse_reset(None) == 0.0
 
@@ -280,8 +265,7 @@ class TestBudget:
 
 class TestPacing:
     def test_it_waits_before_a_call_that_will_not_fit(self):
-        """Pacing proactively costs the same wall clock as being
-        rejected, minus one request from a daily allowance of 100."""
+        """Pacing proactively costs the same wall clock as being rejected, minus one request from a daily allowance of 100."""
         slept = []
         client = GroqClient(api_key="gsk_test", budget=5, sleep=slept.append)
         client._token_headroom["m"] = 10.0

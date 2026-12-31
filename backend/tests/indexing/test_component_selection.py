@@ -34,17 +34,14 @@ class TestEmbeddingSelection:
         assert isinstance(built, SentenceTransformerEmbeddingFunction)
 
     def test_the_two_report_different_names(self):
-        """A collection records its embedding function name; if both
-        reported the same, an index built with one could be silently
-        reused by the other."""
+        """A collection records its embedding function name; if both reported the same, an index built with one could be silently reused by the other."""
         assert (
             build_embedding_function(None).name()
             != build_embedding_function("any/model").name()
         )
 
     def test_constructing_the_real_one_loads_no_model(self):
-        """Lazy by design: constructing must stay free of torch and
-        network so CI can import this module with neither."""
+        """Lazy by design: constructing must stay free of torch and network so CI can import this module with neither."""
         built = build_embedding_function("definitely-not-a-real-model-id")
         assert built._model is None
 
@@ -117,8 +114,7 @@ class TestComponentsAreReportable:
 
 class TestOfflineSafety:
     def test_modules_import_without_sentence_transformers(self):
-        """The import graph must stay clean even when the package is
-        missing; only the call path may need it."""
+        """The import graph must stay clean even when the package is missing; only the call path may need it."""
         assert "sentence_transformers" not in _imports_of(
             "app.indexing.embedding_function"
         )
@@ -147,9 +143,7 @@ def _imports_of(module_name: str) -> set[str]:
 
 
 class TestRerankCandidateDepth:
-    """How many candidates reach the reranker is paid for linearly in
-    cross-encoder inference, so the cap matters -- but it must never
-    starve a caller who asked for more results than the cap."""
+    """How many candidates reach the reranker is paid for linearly in cross-encoder inference, so the cap matters: but it must never starve a cal."""
 
     def _service(self, index, cap):
         service = RetrievalService(index, reranker_model=None)

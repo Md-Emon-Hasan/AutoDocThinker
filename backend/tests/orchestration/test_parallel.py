@@ -19,8 +19,7 @@ class _FakeRetrieval:
 
 
 class _PlannerClient:
-    """Returns a fixed decomposition; not used for sub-agent/synthesis
-    calls in these tests (a separate llm stub handles those)."""
+    """Returns a fixed decomposition; not used for sub-agent/synthesis calls in these tests (a separate llm stub handles those)."""
 
     def __init__(self, subtasks_json):
         self._response = subtasks_json
@@ -34,9 +33,7 @@ def _plan_response(subtasks):
 
 
 class _ConcurrencyTrackingLLM:
-    """Records the max number of concurrently in-flight .answer() calls,
-    and how long each sub-task call took, to prove real parallel
-    dispatch (not serial) and that the concurrency cap is respected."""
+    """Records the max number of concurrently in-flight .answer() calls, and how long each sub-task call took, to prove real parallel dispatch (not."""
 
     def __init__(self, delay=0.05):
         self.delay = delay

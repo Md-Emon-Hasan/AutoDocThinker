@@ -1,23 +1,9 @@
-"""Check the key, the model ids and the budget BEFORE spending calls.
+"""Check the key, the model ids and the remaining quota before spending calls.
 
-    python -m evals.groq_preflight
+    python -m evals.groq_preflight [model ...]
 
-Three things go wrong often enough to be worth one cheap request:
-
-* the key is missing, revoked, or belongs to a different account;
-* the model id in the config no longer exists, which fails only once
-  the run is already underway and half the budget is gone;
-* the remaining quota is smaller than the run needs, which is cheaper
-  to discover now than at case 47 of 60.
-
-Quotas on Groq are per-organization and per-day as well as
-per-minute, so swapping in another key from the same account changes
-nothing -- the headers below report what is actually left, rather than
-what a pricing page says should be.
-
-The key itself is never printed, logged or written to disk; only a
-short fingerprint, which is enough to tell two keys apart and useless
-to anyone who reads it.
+Quotas are per-organization, so swapping in another key from the same account
+changes nothing. Only a fingerprint of the key is ever printed.
 """
 
 from __future__ import annotations
@@ -33,15 +19,12 @@ from evals.checkpoint import key_fingerprint
 BASE_URL = "https://api.groq.com/openai/v1"
 TIMEOUT_SECONDS = 30
 
-# urllib's default User-Agent is blocked at the edge (HTTP 403, Cloudflare
-# "error code: 1010"), which looks exactly like a bad key and sends you
-# rotating credentials that were fine all along. A plain client name is
-# enough; it deliberately carries no contact details.
+# urllib default User-Agent is blocked at the edge (403, Cloudflare "1010"),
+# which looks exactly like a bad key. A plain client name is enough.
 USER_AGENT = "AutoDocThinker-Eval/1.0"
 
-# Rate-limit facts the server reports. Read from the response rather
-# than assumed, because the published free-tier numbers are secondary
-# sources and differ per model and per account.
+# Read from the response: the published free-tier numbers are secondary sources
+# and differ per model and per account.
 RATE_LIMIT_HEADERS = (
     "x-ratelimit-limit-requests",
     "x-ratelimit-remaining-requests",
@@ -71,8 +54,8 @@ def _request(path: str, key: str, payload: dict | None = None) -> tuple[dict, di
     """One request, returning (body, headers). Errors carry their body.
 
     The full error body is returned rather than just the status line,
-    because the useful part -- which limit was hit, when it resets, the
-    exact model id that was rejected -- is in the body, and an
+    because the useful part: which limit was hit, when it resets, the
+    exact model id that was rejected: is in the body, and an
     exception message alone sends you guessing.
     """
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -115,8 +98,8 @@ def list_models(key: str) -> list[dict]:
 def probe_model(key: str, model: str) -> dict:
     """One minimal completion, to learn this model's actual limits.
 
-    A model listed by /models can still refuse a completion -- it may
-    be deprecated, gated, or unavailable to this account -- and the
+    A model listed by /models can still refuse a completion: it may
+    be deprecated, gated, or unavailable to this account: and the
     rate-limit headers only come back on a real completion request.
     """
     payload = {

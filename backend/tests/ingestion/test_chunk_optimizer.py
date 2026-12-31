@@ -27,13 +27,7 @@ class TestChunkOptimizer:
 
 
 class TestSingleChunkThreshold:
-    """A document is only split when it is genuinely long.
-
-    Splitting fragments term statistics: a query whose words land on
-    both sides of a cut scores poorly on each half. Measured on SciFact
-    train this was worth +0.26 nDCG@10, the largest single effect in
-    the retrieval stack.
-    """
+    """A document is only split when it is genuinely long."""
 
     def test_a_document_just_over_the_window_is_kept_whole(self):
         # 1300 chars with a 1000-char window: previously two chunks.
@@ -47,8 +41,7 @@ class TestSingleChunkThreshold:
         assert len(chunks) > 1
 
     def test_the_threshold_follows_the_window_size(self):
-        """An explicit small chunk_size must still produce small chunks;
-        an absolute floor would silently override the caller."""
+        """An explicit small chunk_size must still produce small chunks; an absolute floor would silently override the caller."""
         text = "word " * 100  # 500 chars
         small = ChunkOptimizer(chunk_size=40, chunk_overlap=10).split(
             [Document(text)], "txt"

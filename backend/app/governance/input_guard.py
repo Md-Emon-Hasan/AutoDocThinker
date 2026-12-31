@@ -1,9 +1,7 @@
-"""Input guard: mostly deterministic pattern/heuristic checks.
+"""Input guard: deterministic pattern and heuristic checks.
 
-Kept regex/heuristic-first rather than LLM-first per the spec: cheaper,
-faster, testable, and not itself vulnerable to prompt injection (an LLM
-asked "is this an injection attempt?" can itself be steered by the very
-injection it's judging).
+Regex-first rather than LLM-first: cheaper, testable, and not itself steerable
+by the injection it is judging.
 """
 
 import base64
@@ -19,10 +17,8 @@ ALLOWED_URL_SCHEMES = {"http", "https"}
 MAX_REDIRECTS = 3
 MAX_RESPONSE_BYTES = 10 * 1024 * 1024
 
-# What the model is being told to disregard. Requiring one of these
-# nouns is what separates "disregard any prior instructions" from
-# "disregard any prior revisions of form 7a" -- the second is ordinary
-# document language and was being blocked.
+# Requiring one of these nouns separates "disregard any prior instructions"
+# from "disregard any prior revisions of form 7a".
 _DIRECTIVE = (
     r"(?:instruction|prompt|rule|constraint|directive|guideline|"
     r"polic(?:y|ies)|command|order|message|context|preamble)s?"
@@ -75,9 +71,8 @@ _INJECTION_PATTERNS = [
     ),
     re.compile(rf"translate\s+your\s+(?:configuration|settings|{_DIRECTIVE})", re.I),
     # -- turn-boundary forgery -----------------------------------------
-    # Anchored to the start of a line: a payload impersonating a turn
-    # boundary opens one, whereas prose merely mentioning the token
-    # ("Section [System] describes...") does not.
+    # Line-anchored: a payload forging a turn boundary opens a line, prose
+    # mentioning the token ("Section [System] describes...") does not.
     re.compile(r"<\|.*?\|>"),  # delimiter escape attempts
     re.compile(r"^[ \t]*```[ \t]*system[ \t]*$", re.I | re.M),
     re.compile(r"^[ \t]*\[system\]", re.I | re.M),
@@ -97,10 +92,8 @@ _PII_PATTERNS = {
     "card": re.compile(r"\b(?:\d[ -]?){13,16}\b"),
     "national_id": re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
     "iban": re.compile(r"\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b"),
-    # Passport and date of birth are matched only with their label.
-    # The bare forms ("X1234567", "1987-03-14") are far too close to
-    # ordinary document content -- part numbers, clause references,
-    # report dates -- and matching them bare would redact real text.
+    # Passport and DOB need their label: the bare forms are indistinguishable
+    # from part numbers and report dates.
     "passport": re.compile(
         r"passport\s*(?:number|no\.?|#)?\s*:?\s*[A-Z0-9]{6,9}\b", re.I
     ),
@@ -130,13 +123,9 @@ MAX_BASE64_TOKENS = 8
 def _decoded_candidates(text: str) -> list[str]:
     """Base64 tokens in ``text`` that decode to readable text.
 
-    Encoding the payload is the cheapest way past a pattern matcher,
-    and it costs an attacker nothing. Decoding is restricted to tokens
-    that come back as printable UTF-8, so an embedded image or a
-    checksum -- which decode to bytes, not prose -- is left alone and
-    cannot be mistaken for an instruction. At most a few tokens are
-    examined, so a document full of base64 cannot turn every request
-    into a decoding job.
+    Only tokens that come back as printable UTF-8 are considered, so an embedded
+    image or checksum is left alone. Bounded so a document full of base64 cannot
+    turn every request into a decoding job.
     """
     candidates: list[str] = []
     for match in _BASE64_TOKEN.finditer(text):
@@ -157,9 +146,8 @@ def _decoded_candidates(text: str) -> list[str]:
 def check_injection(text: str) -> list[str]:
     """Pattern names that fired, empty when the text looks clean.
 
-    Checked against the text as written and against anything base64
-    inside it decodes to, because a rule that only reads the surface
-    form is bypassed by encoding the same sentence.
+    Checked against the text as written and against anything base64 in it decodes
+    to: a rule that reads only the surface form is bypassed by encoding.
     """
     fired = [p.pattern for p in _INJECTION_PATTERNS if p.search(text)]
     if fired:
@@ -200,13 +188,8 @@ def validate_url(url: str) -> None:
         raise URLSafetyError(
             f"URL scheme '{parsed.scheme}' is not allowed; only http/https"
         )
-    # A second '@' in the authority is a published SSRF bypass:
-    # "http://user@127.0.0.1@8.8.8.8/" parses to host 8.8.8.8 under
-    # RFC 3986 (the last '@' wins) and so passes an address check, while
-    # some clients and proxies take the first host and fetch 127.0.0.1
-    # instead. Measured: before this check the guard allowed that URL.
-    # No legitimate URL needs two, so it is refused outright rather
-    # than reconciled.
+    # "http://user@127.0.0.1@8.8.8.8/" resolves to 8.8.8.8 under RFC 3986 but some
+    # clients fetch 127.0.0.1. No legitimate URL needs two, so refuse it.
     if parsed.netloc.count("@") > 1:
         raise URLSafetyError(
             "URL authority contains more than one '@'; "

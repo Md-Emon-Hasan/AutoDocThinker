@@ -1,30 +1,7 @@
-"""Durable, resumable, single-writer persistence for eval runs.
+"""Checkpointing, locking and atomic writes for runs that spend API calls.
 
-Three guarantees, each one bought by a specific mechanism:
-
-1. **An interrupt costs at most one unit of work.** Every case is
-   written the moment it completes, to ``<path>.tmp`` followed by
-   ``os.replace`` -- which is atomic on both POSIX and Windows. A reader
-   therefore sees either the previous content or the new content, never
-   a half-written file. ``os.rename`` is *not* used: on Windows it
-   raises when the destination exists.
-
-2. **Re-running never redoes finished work.** ``RunStore.pending``
-   subtracts what is already on disk from what was asked for, so the
-   same command can be issued repeatedly -- after a crash, a rate-limit
-   stop, or an API key swap -- and only the missing cases cost anything.
-
-3. **Two processes never share one output directory.** An exclusive
-   lock file is created with ``O_CREAT | O_EXCL``, which fails if the
-   file exists. Without it, two runs would each hold their own view of
-   the results and the slower one would overwrite the faster one's work
-   with no error at all.
-
-Provenance is recorded per case, not just per run: a run that was
-resumed after swapping API keys can legitimately contain records
-produced by two different keys, and ``RunStore.provenance_summary``
-makes that visible instead of letting it average silently into one
-number.
+Every unit is written the moment it completes, so an interrupted run resumes
+instead of paying twice. API keys are never written to disk, only a fingerprint.
 """
 
 from __future__ import annotations
@@ -100,7 +77,7 @@ def _process_alive(pid: int) -> bool | None:
 
     ``os.kill(pid, 0)`` is a safe liveness probe on POSIX but NOT on
     Windows, where os.kill terminates the process regardless of the
-    signal value -- so Windows goes through OpenProcess instead.
+    signal value: so Windows goes through OpenProcess instead.
     """
     if pid <= 0:
         return None
@@ -169,7 +146,7 @@ class ExclusiveLock:
         age = time.time() - float(info.get("started_at", time.time()))
         alive = _process_alive(pid)
         if alive is False:
-            state = "that process is NOT running -- the lock is stale"
+            state = "that process is NOT running: the lock is stale"
         elif alive is True:
             state = "that process is still running"
         else:

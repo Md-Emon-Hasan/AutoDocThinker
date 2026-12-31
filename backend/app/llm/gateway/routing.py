@@ -10,7 +10,7 @@ def resolve_model(
     """Resolve the model configured for ``task``, escalating if warranted.
 
     Escalation is a no-op unless the caller has explicitly configured an
-    entry in ``escalated_model_map`` for this task -- absent that, this
+    entry in ``escalated_model_map`` for this task: absent that, this
     always returns the base task_model_map entry, preserving today's
     single-model behavior for every task until someone opts in.
     """

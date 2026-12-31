@@ -1,6 +1,6 @@
-# Evaluation — what each change bought
+# Evaluation: what each change bought
 
-Generated 2026-12-31 19:00 from
+Generated 2026-12-31 21:13 from
 `reports/before/evaluation_results.json`, `reports/baseline/evaluation_results.json`, `reports/improved/evaluation_results.json`.
 Every number is read from a snapshot a real run wrote; nothing here is
 recomputed and nothing is typed by hand.
@@ -9,11 +9,11 @@ recomputed and nothing is typed by hand.
 
 | Property | before | baseline | improved |
 |---|---|---|---|
-| Commit | ec07db4 | ec07db4-dirty | ec07db4 |
+| Commit | ec07db4 | 821bd56-dirty | ec07db4 |
 | Embedding | -- | -- | sentence-transformers/all-MiniLM-L6-v2 |
 | Reranker | -- | -- | cross-encoder/ms-marco-MiniLM-L-6-v2 |
 | Index builds | 3 | 3 | 2 |
-| Wall clock (s) | 5813.7 | 137.6 | 8003.9 |
+| Wall clock (s) | 5813.7 | 217.9 | 8003.9 |
 | API calls | 0 | 0 | 0 |
 
 > Measured in some snapshots but not all, so not compared here: fiqa.
@@ -81,10 +81,10 @@ recomputed and nothing is typed by hand.
 | Configuration | before | baseline | improved |
 |---|---|---|---|
 | Random (floor) | 0.1 | 0.0 | 0.0 |
-| BM25 only | 378.7 | 55.0 | 50.6 |
-| Dense only | 31.2 | 31.7 | 33.9 |
-| RRF hybrid | 263.8 | 64.1 | 53.1 |
-| RRF + rerank | 272.7 | 126.7 | 18,010.3 |
+| BM25 only | 378.7 | 233.1 | 50.6 |
+| Dense only | 31.2 | 41.0 | 33.9 |
+| RRF hybrid | 263.8 | 134.5 | 53.1 |
+| RRF + rerank | 272.7 | 188.4 | 18,010.3 |
 
 Measured noise floor (largest per-configuration σ on nDCG@10) — before: ±0.0040, baseline: ±0.0048, improved: ±0.0001.
 A change smaller than twice the relevant σ is reported as `noise`, not as a win.

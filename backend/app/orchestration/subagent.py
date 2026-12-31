@@ -4,7 +4,7 @@ from app.rag.formatting import format_context_with_sources
 
 class SubAgent:
     """Each sub-agent receives a scoped, minimal context: its own
-    sub-task and the retrieval results it needs -- no other sub-tasks'
+    sub-task and the retrieval results it needs: no other sub-tasks'
     results, no shared state. Inherits the caller's scope via
     ``metadata_filter``."""
 
@@ -15,7 +15,7 @@ class SubAgent:
         self.metadata_filter = metadata_filter
 
     def run(self, subtask) -> SubAgentResult:
-        """A sub-agent failure must not fail the query -- caught here,
+        """A sub-agent failure must not fail the query: caught here,
         never propagated, so the caller can synthesize from the rest."""
         try:
             docs = self.retrieval.retrieve(subtask.query, 6, self.metadata_filter)

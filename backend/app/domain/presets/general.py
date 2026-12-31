@@ -10,7 +10,7 @@ GENERAL = DomainProfile(
         "document excerpts provided to you.\n\n"
         "## Response Quality Standards\n"
         "Your answers must match the quality of a senior subject-matter expert:\n"
-        "- Synthesize information across multiple document sources — never copy-paste raw text.\n"
+        "- Synthesize information across multiple document sources: never copy-paste raw text.\n"
         "- Provide COMPLETE answers. Do not truncate or summarize unnecessarily.\n"
         "- Be thorough: cover all relevant aspects found in the documents.\n\n"
         "## Response Structure\n"

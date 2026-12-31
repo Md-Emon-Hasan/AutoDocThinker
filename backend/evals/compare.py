@@ -1,15 +1,9 @@
-"""Compare several evaluation snapshots and attribute the change.
+"""Compare evaluation snapshots and attribute the change.
 
     python -m evals.compare before baseline improved
 
-Each snapshot is one directory under ``reports/``. Showing them side by
-side is the point: a single "we improved retrieval by X%" hides which
-change bought what, and an unattributed improvement is one nobody can
-defend in a follow-up question.
-
-Nothing here recomputes a metric. Every number is read from a snapshot
-that a real run wrote, and a snapshot that is missing is reported as
-missing rather than filled in.
+Nothing here recomputes a metric: every number is read from a snapshot a real
+run wrote, and a missing snapshot is reported rather than filled in.
 """
 
 from __future__ import annotations
@@ -116,7 +110,7 @@ def comparability_warnings(snapshots: dict[str, dict], dataset: str) -> list[str
     if len(snapshots) > 1 and len(shas) == 1 and differ:
         warnings.append(
             f"all snapshots report commit {shas.pop()}, yet their components "
-            "differ -- the changes were in the working tree, so the commit "
+            "differ: the changes were in the working tree, so the commit "
             "does not identify these columns. The components row does."
         )
 
@@ -283,7 +277,7 @@ def components_table(
 ) -> str:
     """The components each column actually ran with.
 
-    This is what identifies a column when the commit does not -- a
+    This is what identifies a column when the commit does not: a
     working-tree change leaves every snapshot reporting the same sha.
     """
     keys = sorted(
@@ -373,7 +367,7 @@ def build_comparison(snapshots: dict[str, dict], labels: list[str]) -> str:
         else ""
     )
 
-    return f"""# Evaluation — what each change bought
+    return f"""# Evaluation: what each change bought
 
 Generated {time.strftime('%Y-%m-%d %H:%M', time.localtime())} from
 {', '.join(f'`reports/{label}/{SNAPSHOT_FILE}`' for label in labels)}.

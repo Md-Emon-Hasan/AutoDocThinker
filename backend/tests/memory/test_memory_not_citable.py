@@ -33,10 +33,7 @@ class TestMemoryNotCitable:
         assert any("[2]" in issue for issue in issues)
 
     def test_memory_section_appended_to_context_not_sources(self):
-        """The memory section is concatenated into the context text
-        RAGService builds (see _memory_augmented_formatter), never into
-        the `sources` list docs are numbered from -- so it structurally
-        cannot receive a citation id."""
+        """The memory section is concatenated into the context text RAGService builds (see _memory_augmented_formatter), never into the `sources` list."""
         from app.rag.formatting import format_context_with_sources
 
         context, sources = format_context_with_sources([_DocLike()])

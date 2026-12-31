@@ -1,4 +1,4 @@
-"""Stage 6: the `deep` orchestration workflow -- a fifth RAG mode.
+"""Stage 6: the `deep` orchestration workflow: a fifth RAG mode.
 
 Planner -> scoped sub-agents (parallel, budget-capped) -> synthesis. See
 app/orchestration/ for the real implementation; this package just gives

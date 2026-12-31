@@ -52,14 +52,14 @@ class TestOutputGuard:
         assert "ungrounded_assertion" not in result.rules_fired
 
     def test_consumes_verifier_result_without_new_llm_call(self):
-        # OutputGuard.check takes verification as a plain dict -- no
+        # OutputGuard.check takes verification as a plain dict: no
         # gateway/task_client dependency exists on the class at all.
         assert not hasattr(OutputGuard(), "task_client")
         assert not hasattr(OutputGuard(), "gateway")
 
     def test_high_risk_domain_grounded_with_disclaimer_allowed(self):
         result = OutputGuard().check(
-            "Generally, this may apply -- consult a doctor for advice.",
+            "Generally, this may apply: consult a doctor for advice.",
             "medical",
             {"groundedness": 0.9},
         )

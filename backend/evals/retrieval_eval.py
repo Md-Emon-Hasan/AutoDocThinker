@@ -1,30 +1,8 @@
-"""Tier 0: retrieval ablation over BEIR datasets. Zero API calls.
+"""Tier 0: run and score the retrieval configurations over a corpus.
 
-Every configuration is driven through the project's own components --
-``HybridIndex`` for BM25, ``ChromaStore`` for the dense leg,
-``reciprocal_rank_fusion`` and ``RetrievalService`` for the production
-path -- so the numbers describe the shipped system, not a re-implementation
-of it that happens to live in the eval folder.
-
-The six configurations answer one question each:
-
-====================  ==========================================
-``random``            the floor: what any ranking must beat
-``bm25``              the simple thing the project claims to beat
-``dense``             what the dense leg contributes on its own
-``rrf``               whether fusing the two legs adds anything
-``rrf_rerank``        today's production path, end to end
-(no-retrieval LLM)    lives in Tier 1, where generation is scored
-====================  ==========================================
-
-Chunk-to-document mapping: the corpus is chunked by the production
-``ChunkOptimizer``, so one judged document can produce several chunks.
-Documents are ranked by the best rank any of their chunks achieved
-(MaxP), de-duplicated keeping the first occurrence. qrels are at
-document level, so scoring happens there too.
-
-Determinism: the only stochastic configuration is ``random``, which is
-seeded. Everything else is a pure function of the index contents.
+Documents are chunked by the production ChunkOptimizer, ranked by the best rank
+any of their chunks reached (MaxP), and scored at document level where the
+relevance judgements live.
 """
 
 from __future__ import annotations
@@ -61,17 +39,14 @@ CONFIGS = ("random", "bm25", "dense", "rrf", "rrf_rerank")
 # index, and therefore have to be repeated to get a noise floor.
 DENSE_CONFIGS = ("dense", "rrf", "rrf_rerank")
 
-# Chunks fetched per query before de-duplicating to documents. Generous
-# enough that every configuration can still fill REPORT_K documents
-# after several chunks collapse into one document.
+# Chunks fetched per query, generous enough to still fill REPORT_K documents
+# after several chunks collapse into one.
 FETCH_CHUNKS = 50
 REPORT_K = DEFAULT_KS
 MAX_DOCS_PER_QUERY = max(REPORT_K)
 
-# Chroma rejects oversized upserts; this stays under its default cap.
-# Smaller than Chroma allows on purpose: each upsert embeds its whole
-# batch, and the transient tensors are what exhaust memory first on a
-# loaded machine. Throughput barely changes; peak memory does.
+# Each upsert embeds its whole batch, and the transient tensors exhaust memory
+# first on a loaded machine. Throughput barely changes; peak memory does.
 CHROMA_BATCH = 256
 INDEX_BATCH = 2000
 
@@ -85,24 +60,16 @@ class ConfigRun:
     confidence: dict[str, float]
     index_build_seconds: float
     query_latencies_ms: list[float]
-    # The heuristic the shipped signal replaced, recorded on the same
-    # queries so the replacement is compared against a measurement
-    # rather than against a remembered number.
+    # The replaced heuristic, scored on the same queries for comparison.
     legacy_confidence: dict[str, float] = field(default_factory=dict)
 
 
 class UnboundedEmbeddingCache:
-    """A plain dict cache shared across the repeated index builds.
+    """A plain dict cache shared across repeated index builds.
 
-    Embedding a chunk is deterministic -- the same text and model always
-    give the same vector -- so encoding the corpus once per build would
-    repeat identical work. What the repeats exist to measure is the
-    *HNSW construction*, which is not deterministic, and that is still
-    performed independently for every build.
-
-    Unbounded on purpose: a TTL cache with a maxsize would evict part of
-    the corpus mid-build and quietly re-encode it, turning a measurement
-    of index construction into a measurement of cache eviction.
+    Unbounded on purpose: a maxsize would evict part of the corpus mid-build and
+    quietly re-encode it. Embedding is deterministic; what the repeats measure is
+    HNSW construction, which still runs independently per build.
     """
 
     def __init__(self) -> None:
@@ -149,11 +116,8 @@ def model_tag(model_name: str | None) -> str:
 def legacy_crag_confidence(docs: list) -> float:
     """The routing signal CRAG used before it was measured.
 
-    Kept so the replacement can be compared against it on the same
-    queries rather than against a remembered number. Derived from the
-    number of chunks and their average length -- never from the query
-    -- which is why its AUROC against "did retrieval succeed" measured
-    0.4948 on SciFact test: a coin flip.
+    Kept so the replacement is compared against a measurement rather than a memory.
+    Derived from chunk count and length, never the query, hence AUROC 0.49.
     """
     if not docs:
         return 0.0
@@ -164,13 +128,10 @@ def legacy_crag_confidence(docs: list) -> float:
 
 
 def crag_confidence(scored_chunks: list) -> float:
-    """The routing signal CRAG uses now, exactly as production computes it.
+    """The routing signal CRAG uses now; see app/retrieval/confidence.py.
 
-    See app/retrieval/confidence.py. Takes ``(document, score)`` pairs
-    because the signal lives in the score distribution; a configuration
-    that cannot produce scores (``random``, and the dense leg, whose
-    distances are not comparable) reports 0.0 rather than a number that
-    would look like a measurement.
+    Takes (document, score) pairs. A configuration that produces no scores reports
+    0.0 rather than a number that would look like a measurement.
     """
     return confidence_of(scored_chunks)
 
@@ -211,21 +172,11 @@ def build_dense_index(
     embedding_model: str | None = None,
     embedding_cache=None,
 ) -> tuple[ChromaStore, float, bool]:
-    """Build (or reuse) one persisted dense index.
+    """Build or reuse one persisted dense index. Returns (store, seconds, reused).
 
-    ChromaDB's HNSW construction is not reproducible: building twice
-    over identical input yields indexes that agree on the head of the
-    ranking but diverge in the tail (measured: 9/20 queries produced an
-    identical top-50 across two builds, first divergence around rank
-    22). There is no seed knob in chromadb 1.5.0, and forcing
-    ``hnsw:num_threads = 1`` does not fix it.
-
-    So the index is persisted and reused, which makes a given snapshot
-    exactly reproducible, and the caller builds several indexes to
-    measure how much the ranking moves between builds. That spread is
-    the noise floor any claimed improvement has to clear.
-
-    Returns (store, seconds, reused).
+    ChromaDB's HNSW construction is not reproducible and chromadb 1.5.0 exposes no
+    seed, so the index is persisted and the caller builds several to measure how
+    much the ranking moves between builds.
     """
     store = ChromaStore(
         domain="eval",
@@ -327,7 +278,7 @@ def run_config(
 def score_config(
     config_run: ConfigRun, dataset: BeirDataset, corpus_size: int
 ) -> dict[str, object]:
-    """Pure function over a stored run -- recomputable with no retrieval."""
+    """Pure function over a stored run: recomputable with no retrieval."""
     results = evaluate_run(
         config_run.run,
         dataset.qrels,
@@ -336,12 +287,8 @@ def score_config(
         top_scores=config_run.confidence,
     )
 
-    # Calibration of the signal CRAG actually routes on: does a higher
-    # confidence predict that retrieval found a relevant document at all?
-    # Does the routing signal predict whether retrieval actually
-    # succeeded? Both the shipped signal and the heuristic it replaced
-    # are scored on the identical queries and labels, so the comparison
-    # is a measurement rather than a recollection.
+    # Both the shipped signal and the heuristic it replaced are scored on the
+    # same queries and labels, so the comparison is a measurement.
     labels, scores, legacy = [], [], []
     for query_id, graded in dataset.qrels.items():
         relevant = {d for d, gain in graded.items() if gain > 0}
@@ -374,17 +321,7 @@ def run_dataset(
     reranker_model: str | None = None,
     progress=None,
 ) -> dict[str, object]:
-    """Run every configuration, repeating the dense-dependent ones.
-
-    ``random`` and ``bm25`` touch no dense index and are deterministic
-    given the seed, so repeating them would only spend time to confirm a
-    zero. They run once and report a spread of exactly 0.
-
-    ``embedding_model`` and ``reranker_model`` select the components
-    under test. The dense index directory is tagged with the embedding
-    so that two embeddings can never share -- and silently corrupt --
-    one persisted index.
-    """
+    """Run every configuration over one dataset and score it."""
     chunks = build_chunks(dataset)
     all_doc_ids = sorted(dataset.corpus)
     index_root = Path(index_root)
@@ -461,17 +398,13 @@ def run_dataset(
         "fetch_chunks": FETCH_CHUNKS,
         "report_k": list(REPORT_K),
         "dense_index_builds": n_builds,
-        # Which components produced these numbers. Two snapshots are
-        # only comparable when these agree, and a reader cannot tell
-        # from the scores alone.
+        # Two snapshots are only comparable when these agree.
         "components": {
             "embedding_model": embedding_model or "hashing (offline stand-in)",
             "reranker_model": reranker_model or "tfidf",
             "stemmer": STEMMER_NAME,
             "single_chunk_ratio": SINGLE_CHUNK_RATIO,
-            # How deep the reranker pool went. Two snapshots whose
-            # rerank_candidates differ are not comparable on the
-            # reranked configuration, and nothing in the scores says so.
+            # Differing depth makes the reranked configuration incomparable.
             "rerank_candidates": get_config().rerank_candidates,
             "embedding_cache": embedding_cache.stats() if embedding_cache else None,
         },

@@ -14,7 +14,7 @@ from app.workflows.self_rag import run_self_rag
 
 # Answer-generation temperature is fixed at 0.0 (see app/llm/groq_client.py)
 # so this constant documents that the cache key's "temperature" component is
-# always this value today -- if a future non-deterministic path is added,
+# always this value today: if a future non-deterministic path is added,
 # its calls must bypass the answer cache rather than share this key shape.
 _ANSWER_TEMPERATURE = 0.0
 
@@ -139,12 +139,12 @@ class RAGService:
             and verification.groundedness is not None
             and verification.groundedness < self.verification_min_groundedness
         ):
-            # At most one regeneration attempt, hard-capped -- an
+            # At most one regeneration attempt, hard-capped: an
             # uncapped verify-then-regenerate cycle is an unbounded cost
             # leak. The regenerated answer is not re-verified.
             feedback = (
                 f"{context_text}\n\nNote: a previous draft made these claims "
-                "without adequate support in the retrieved context -- avoid "
+                "without adequate support in the retrieved context: avoid "
                 f"asserting them without evidence: {verification.unsupported_claims}"
             )
             response["answer"] = self.llm.answer(
@@ -264,7 +264,7 @@ class RAGService:
     def _memory_augmented_formatter(self, scope: str | None, question: str):
         """Wrap format_context_with_sources so retrieved facts enter the
         prompt as a clearly delimited section, distinct from retrieved
-        document context -- without touching any workflow node's logic
+        document context: without touching any workflow node's logic
         (nodes.py always calls whatever callable RAGService injects as
         ``state["formatter"]``)."""
         if self.memory_store is None or not scope:
@@ -350,7 +350,7 @@ class RAGService:
             pending_response = self._apply_hitl(response, profile.name, scope)
             if pending_response is not None:
                 # A gated request must not hold an open HTTP connection
-                # waiting for a human -- return a pending id immediately,
+                # waiting for a human: return a pending id immediately,
                 # and never cache a pending (not-yet-approved) answer.
                 return pending_response
 

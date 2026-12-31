@@ -67,7 +67,7 @@ class TestRunExtractionJob:
             json.dumps({"facts": [{"text": "is a data scientist", "confidence": 0.9}]})
         )
         run_extraction_job(store, None, client, "session:s1", "q", "a")
-        # Still just one -- the duplicate was not written.
+        # Still just one: the duplicate was not written.
         assert len(store.list_facts("session:s1")) == 1
 
     def test_no_facts_extracted_is_a_noop(self, tmp_path):

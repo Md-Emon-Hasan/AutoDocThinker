@@ -20,7 +20,7 @@ def get_memory(session_id: str, limit: int = 50, offset: int = 0):
 @router.delete("/{session_id}", response_model=MemoryDeleteOut)
 def delete_memory(session_id: str):
     """Removes episodic turns and semantic facts, and their embeddings
-    from the fact Chroma collection -- a privacy requirement, not a
+    from the fact Chroma collection: a privacy requirement, not a
     convenience."""
     box = container()
     memory_store = box.get("memory_store")

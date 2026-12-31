@@ -33,7 +33,7 @@ class IngestionService:
     ) -> dict:
         """Ingest ``source``, scoping every chunk to ``scope``.
 
-        When ``scope`` is omitted, resolves to ANONYMOUS_SCOPE -- never
+        When ``scope`` is omitted, resolves to ANONYMOUS_SCOPE: never
         "shared". Defaulting to shared would silently reproduce the
         pre-Stage-2 cross-session leak; a caller that wants real
         isolation from other callers must pass an explicit scope (e.g.

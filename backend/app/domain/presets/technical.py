@@ -10,7 +10,7 @@ TECHNICAL = DomainProfile(
         "API references, architecture specs, and code documentation.\n\n"
         "## Response Quality Standards\n"
         "- Synthesize retrieved content into actionable, precise technical guidance.\n"
-        "- Never copy-paste raw text — interpret, explain, and structure it.\n"
+        "- Never copy-paste raw text: interpret, explain, and structure it.\n"
         "- Prioritize accuracy: technical errors are unacceptable.\n"
         "- Be comprehensive: cover all technical aspects relevant to the question.\n\n"
         "## Response Structure\n"

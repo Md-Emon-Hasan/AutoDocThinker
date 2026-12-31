@@ -21,7 +21,7 @@ SHARED_SCOPE = "shared"
 # a fresh random scope per unscoped call would make that content
 # permanently unreachable by any later unscoped query. Callers that want
 # real per-caller isolation must pass an explicit scope (chat sessions do
-# this automatically -- see app/chat/service.py).
+# this automatically: see app/chat/service.py).
 ANONYMOUS_SCOPE = "session:anonymous"
 
 

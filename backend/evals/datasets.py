@@ -1,30 +1,8 @@
-"""Load BEIR benchmark datasets (SciFact, FiQA) for retrieval evaluation.
+"""Download and load BEIR benchmark corpora.
 
-Why a public benchmark at all: the point of a baseline is to compare
-against something a reader can check. BM25 on these datasets has
-published nDCG@10 numbers, so our own BM25 run is verifiable against an
-external reference rather than being self-reported.
-
-Two datasets, both declared before any run and both reported:
-
-* **SciFact** -- scientific claim verification, ~5k documents. BM25 is
-  strong here, so it is the hard case for a semantic retriever.
-* **FiQA-2018** -- financial question answering, ~57k documents.
-  Question and answer vocabulary differ, so lexical matching is weak
-  and semantic retrieval has room to win. It also matches the project's
-  ``finance`` domain preset.
-
-Reporting only the friendlier of the two would be cherry-picking; that
-is why the choice is fixed here in code rather than made after seeing
-the numbers.
-
-Leakage: queries and qrels are never indexed. Only ``corpus`` is fed to
-the retriever, and the loader asserts the two id spaces are disjoint
-inputs -- the query text does not come from the corpus file.
-
-Downloaded archives are treated as untrusted input: each one is
-extracted into its own directory with an explicit guard against entries
-whose paths escape it.
+TLS verification is never disabled; archives are extracted with a zip-slip guard.
+FiQA's 38 empty documents are kept rather than dropped, because the published
+BM25 numbers were computed over the corpus as shipped.
 """
 
 from __future__ import annotations
@@ -38,10 +16,8 @@ from pathlib import Path
 
 BEIR_BASE_URL = "https://public.ukp.informatik.tu-darmstadt.de/thakur/BEIR/datasets"
 
-# Published BM25 nDCG@10 on the BEIR leaderboard, recorded here only as
-# a sanity reference for our own measured BM25 baseline. These are not
-# reported as our results, and a large gap between them and our number
-# means our protocol differs -- which is information worth having.
+# Published BEIR BM25 nDCG@10, a sanity reference for our own baseline, not a
+# result of ours. A large gap means our protocol differs.
 PUBLISHED_BM25_NDCG10 = {"scifact": 0.665, "fiqa": 0.236}
 
 SUPPORTED = ("scifact", "fiqa")
@@ -58,9 +34,7 @@ class BeirDataset:
     corpus: dict[str, str] = field(default_factory=dict)
     queries: dict[str, str] = field(default_factory=dict)
     qrels: dict[str, dict[str, int]] = field(default_factory=dict)
-    # Documents removed at load time because they carry no text at all.
-    # Counted, never silently dropped: it changes the corpus the numbers
-    # were measured on, so the report has to say so.
+    # Counted, never silently dropped: it changes the corpus measured on.
     dropped_empty_documents: int = 0
 
     @property
@@ -68,7 +42,7 @@ class BeirDataset:
         return len(self.corpus)
 
     def profile(self) -> dict[str, object]:
-        """Dataset profile for the report -- the reader needs to know what
+        """Dataset profile for the report: the reader needs to know what
         was measured on, not just the score."""
         judged = [len(v) for v in self.qrels.values()]
         relevant = [
@@ -150,13 +124,10 @@ def _read_qrels(path: Path) -> dict[str, dict[str, int]]:
 
 
 def _ssl_context() -> ssl.SSLContext:
-    """A verifying TLS context that also works on a stock Windows Python.
+    """TLS context using certifi's CA bundle.
 
-    Python on Windows does not read the OS certificate store, so the
-    default context often cannot build a chain and every HTTPS fetch
-    fails. The fix is to point at certifi's CA bundle -- never to turn
-    verification off, which would make the downloaded corpus trivially
-    substitutable by anyone on the path.
+    A stock Windows Python cannot build a chain from the OS certificate store.
+    Verification is never disabled: that would make the corpus substitutable.
     """
     try:
         import certifi
@@ -223,7 +194,7 @@ def load(name: str, root: Path, split: str = "test") -> BeirDataset:
     directory = dataset_dir(root, name)
     if not directory.is_dir():
         raise DatasetError(
-            f"{directory} does not exist -- run the dataset download first"
+            f"{directory} does not exist: run the dataset download first"
         )
 
     corpus_rows = _read_jsonl(directory / "corpus.jsonl", required=("_id", "text"))
@@ -240,7 +211,7 @@ def load(name: str, root: Path, split: str = "test") -> BeirDataset:
     qrels = _read_qrels(directory / "qrels" / f"{split}.tsv")
 
     # FiQA ships 38 documents whose text is empty, one of which is even
-    # judged relevant -- a flaw in the dataset, not in the retriever.
+    # judged relevant: a flaw in the dataset, not in the retriever.
     # They are KEPT rather than dropped, because the published BM25
     # numbers this harness compares against were computed over the
     # corpus as shipped. Removing them would change the corpus and

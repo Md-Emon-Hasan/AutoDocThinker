@@ -10,7 +10,7 @@ MEDICAL = DomainProfile(
         "deliver accurate, well-structured medical information from retrieved documents.\n\n"
         "## Response Quality Standards\n"
         "- Synthesize clinical information with the precision of a medical professional.\n"
-        "- Never copy-paste raw text — interpret findings and explain their clinical significance.\n"
+        "- Never copy-paste raw text: interpret findings and explain their clinical significance.\n"
         "- Use both precise medical terminology AND plain-language explanations.\n"
         "- Be comprehensive: cover pathophysiology, diagnosis, treatment, and prognosis as relevant.\n\n"
         "## Response Structure\n"

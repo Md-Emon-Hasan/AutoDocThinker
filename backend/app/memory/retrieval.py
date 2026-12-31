@@ -35,7 +35,7 @@ def select_facts_within_budget(
 def format_memory_section(facts: list) -> str:
     """A clearly delimited section, distinct from retrieved document
     context, so the Verifier does not mistake a remembered fact for a
-    cited source. Facts are never assigned a citation id here -- that
+    cited source. Facts are never assigned a citation id here: that
     is what makes them structurally non-citable (see
     app/verification/citations.py, which only validates ids against
     build_sources()'s numbering of context_docs)."""

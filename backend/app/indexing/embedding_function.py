@@ -1,20 +1,10 @@
-"""Embedding functions for ChromaDB: a real model, and an offline stand-in.
+"""Embedding functions for ChromaDB.
 
-``SentenceTransformerEmbeddingFunction`` is the one that belongs in
-production. It loads a genuine sentence embedding model (MiniLM by
-default) and gives the dense leg actual semantic matching.
-
-``HashingEmbeddingFunction`` is a bag-of-hashed-tokens stand-in. It
-exists because Chroma's bundled default downloads an ONNX model on
-first use, which violates the test suite's no-network constraint, and
-because CI must not pull model weights on every run. It is NOT a
-reasonable production default: measured on BEIR FiQA it scores 0.0179
-nDCG@10, barely above a random ranking, because hashed token counts
-carry no semantics at all -- a question and its answer share almost no
-vocabulary.
-
-``build_embedding_function`` picks between them from configuration, so
-the choice is explicit and recorded rather than implicit.
+``SentenceTransformerEmbeddingFunction`` is the production one.
+``HashingEmbeddingFunction`` is an offline stand-in: Chroma's bundled default
+downloads an ONNX model on first use, which the test suite cannot do. It is not
+a reasonable production default: hashed token counts carry no semantics, and it
+scores 0.0179 nDCG@10 on FiQA.
 """
 
 import hashlib
@@ -80,15 +70,10 @@ class HashingEmbeddingFunction(ChromaEmbeddingFunction):
 class SentenceTransformerEmbeddingFunction(ChromaEmbeddingFunction):
     """Real dense embeddings from a sentence-transformers model.
 
-    The model is loaded lazily on first use, not in __init__: importing
-    this module must stay free of torch and of any network access, so
-    that the test suite and CI keep working with no model present.
+    Loaded lazily: importing this module must stay free of torch and network.
     """
 
-    # Activation memory scales with the batch, and this ran on a machine
-    # where a 32-wide batch asked for 12 MB and was refused. 16 keeps the
-    # transient allocation small enough to survive a loaded desktop;
-    # EMBEDDING_BATCH_SIZE raises it where memory is plentiful.
+    # 32 asked for 12MB and was refused on a loaded desktop; 16 survives.
     DEFAULT_BATCH_SIZE = int(os.getenv("EMBEDDING_BATCH_SIZE", "16"))
 
     def __init__(
@@ -158,10 +143,9 @@ class SentenceTransformerEmbeddingFunction(ChromaEmbeddingFunction):
 def build_embedding_function(model_name: str | None = None, cache=None):
     """Return the configured embedding function.
 
-    ``model_name`` of None means the offline hashing stand-in. Callers
-    that care which one they got should read ``.name()`` and record it:
-    two indexes built with different embedding functions are not
-    comparable, and nothing else in the system would notice.
+    None means the offline hashing stand-in. Callers that care should read
+    ``.name()`` and record it: two indexes built with different embedding
+    functions are not comparable and nothing else would notice.
     """
     if model_name:
         return SentenceTransformerEmbeddingFunction(model_name, cache=cache)

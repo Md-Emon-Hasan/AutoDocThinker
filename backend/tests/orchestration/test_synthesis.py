@@ -1,5 +1,5 @@
 """Citation merge and dedup, all citations traceable, verification runs
-once (on the synthesized answer only -- enforced at the RAGService
+once (on the synthesized answer only: enforced at the RAGService
 boundary, see app/rag/service.py's single _apply_verification call)."""
 
 from app.orchestration.models import SubAgentResult

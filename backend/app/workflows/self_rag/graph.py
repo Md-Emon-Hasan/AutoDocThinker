@@ -5,7 +5,7 @@ from app.workflows.self_rag.nodes import decide_node, generate_node
 
 # NOTE (Stage 3 TODO): self_rag_critique/self_rag_revise (compat.py) are not
 # wired into this graph. Wiring them in belongs to Stage 3's Critic
-# consolidation — it would change today's answer (always the raw
+# consolidation: it would change today's answer (always the raw
 # generate_node output) by rewriting it, which is out of scope for a
 # behavior-preserving substrate conversion. When Stage 3 lands, add a
 # conditional edge: decide -> generate -> critique -> [revise|END].

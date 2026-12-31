@@ -12,7 +12,7 @@ _DEFAULT_DECISION = HITLDecisionRequest()
 
 def _execute_approved_destructive_op(kind: str, proposed_output: dict) -> None:
     """Perform the actual index mutation an approved destructive-op
-    pending item describes -- execution logic lives in the route layer
+    pending item describes: execution logic lives in the route layer
     (which already has container() access), not the data-only gate/store."""
     box = container()
     if kind == "remove_source":

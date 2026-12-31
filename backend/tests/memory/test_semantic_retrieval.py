@@ -24,9 +24,7 @@ class TestSemanticRetrieval:
         assert "secret-fact" not in results
 
     def test_separate_collection_from_documents(self, tmp_path):
-        """FactIndex uses its own 'memory_facts' collection name --
-        never mixed into app/indexing/chroma_store.py's document
-        collections."""
+        """FactIndex uses its own 'memory_facts' collection name: never mixed into app/indexing/chroma_store.py's document collections."""
         index = FactIndex(persist_directory=tmp_path / "chroma_memory")
         assert index._collection.name == "memory_facts"
 

@@ -1,6 +1,6 @@
 """Tests for the answer-cache key: app/rag/service.py::_answer_cache_key.
 
-This is the highest-risk area in the caching work -- a cached answer
+This is the highest-risk area in the caching work: a cached answer
 derived from private documents must never reach another scope/session,
 and a stale index must never serve a post-ingest answer. One test per
 key component.

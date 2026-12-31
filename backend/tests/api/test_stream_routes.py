@@ -104,7 +104,7 @@ class TestStreamRoutesEventOrder:
         )
         events = _parse_sse(response.text)
         citations = [e["data"] for e in events if e["event"] == "citation"]
-        # Nothing was ingested into session:b or shared -- no citations
+        # Nothing was ingested into session:b or shared: no citations
         # from session:a's content should leak through.
         assert citations == []
 
@@ -138,11 +138,7 @@ class TestKeepalive:
 
 class TestDisconnectCancelsBackend:
     def test_cancel_event_set_on_disconnect(self):
-        """Unit-level check: the route sets cancel_event when the client
-        disconnects, and stream_query() honors is_cancelled() (verified
-        directly in tests/rag/test_streaming_service.py). This test
-        confirms the wiring: is_disconnected() true -> cancel_event set.
-        """
+        """Unit-level check: the route sets cancel_event when the client disconnects, and stream_query() honors is_cancelled() (verified directly in te."""
         import threading
 
         cancel_event = threading.Event()

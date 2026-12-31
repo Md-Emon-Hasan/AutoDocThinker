@@ -1,11 +1,8 @@
 """Unit tests for the retrieval confidence signal.
 
-CRAG spends an API call whenever this number falls below a threshold,
-so the properties worth pinning are the ones that decide that: it must
-rise with how peaked the retrieval was, it must refuse to claim
-confidence it cannot justify, and it must stay monotone in the raw
-ratio -- a non-monotone transform would silently change the AUROC the
-signal was chosen for.
+CRAG spends an API call whenever this falls below the threshold, so what matters
+is that it rises with how peaked the retrieval was, refuses to claim confidence it
+cannot justify, and stays monotone in the raw ratio.
 """
 
 import pytest
@@ -36,8 +33,7 @@ class TestPeakedness:
         assert peakedness([7.5]) == 1.0
 
     def test_non_positive_mean_claims_nothing(self):
-        """BM25 goes negative when a term appears in most documents.
-        A ratio across a sign change is arithmetic, not a measurement."""
+        """BM25 goes negative when a term appears in most documents."""
         assert peakedness([-1.0, -2.0, -3.0]) == 0.0
 
     def test_zero_scores_claim_nothing(self):
@@ -57,8 +53,7 @@ class TestRetrievalConfidence:
         assert retrieval_confidence([4.0, 0.0, 0.0, 0.0]) == 0.75  # ratio 4.0
 
     def test_is_monotone_in_the_ratio(self):
-        """The AUROC this signal was selected on is a property of the
-        ranking, so any transform applied to it has to preserve order."""
+        """The AUROC this signal was selected on is a property of the ranking, so any transform applied to it has to preserve order."""
         pools = [
             [1.0, 1.0, 1.0],
             [2.0, 1.0, 1.0],
@@ -108,8 +103,7 @@ class TestHybridIndexScores:
         assert values == sorted(values, reverse=True)
 
     def test_search_returns_exactly_the_same_documents(self):
-        """search() is now a projection of search_with_scores(); if the
-        two could disagree, every existing caller would be at risk."""
+        """search() is now a projection of search_with_scores(); if the two could disagree, every existing caller would be at risk."""
         index = self._index()
         plain = index.search("quantum entanglement", k=5)
         scored = index.search_with_scores("quantum entanglement", k=5)
@@ -135,8 +129,7 @@ class _StubRetrieval:
 
 class TestCragRouting:
     def test_confidence_is_captured_before_the_scores_are_discarded(self):
-        """Fusion, reranking and compression all drop the scores, so a
-        node that reads only context_docs cannot recover this."""
+        """Fusion, reranking and compression all drop the scores, so a node that reads only context_docs cannot recover this."""
         retrieval = _StubRetrieval(confidence=0.82)
         state = retrieve_node(
             {"input": "q", "metadata_filter": {"scope": "s"}}, retrieval
@@ -151,8 +144,7 @@ class TestCragRouting:
         assert state["confidence"] == 0.82
 
     def test_empty_retrieval_is_never_confident(self):
-        """A confident score over an empty result set would route an
-        unanswerable query straight past the fallback."""
+        """A confident score over an empty result set would route an unanswerable query straight past the fallback."""
         state = evaluate_node({"context_docs": [], "retrieval_confidence": 0.99})
         assert state["confidence"] == 0.0
 

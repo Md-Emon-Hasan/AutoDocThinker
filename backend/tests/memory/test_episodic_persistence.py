@@ -15,8 +15,7 @@ class TestEpisodicPersistence:
         assert reopened.get_turns("s1")["total"] == 1
 
     def test_history_store_interface_unchanged_without_memory_store(self):
-        """The exact pre-Stage-5 test behaviour: set()/_items only,
-        no memory_store required."""
+        """The exact pre-Stage-5 test behaviour: set()/_items only, no memory_store required."""
         store = HistoryStore()
         store.set("s1", [{"role": "user", "content": "first"}])
         store.set("s1", [{"role": "user", "content": "second"}])

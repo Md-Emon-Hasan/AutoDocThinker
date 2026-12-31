@@ -1,10 +1,7 @@
 """Unit tests for evals.compare.
 
-The comparison is where a reader decides whether to believe the
-headline, so these pin the properties that keep it honest: a missing
-snapshot is refused rather than filled in, a change inside the measured
-noise is not sold as an improvement, and protocol differences that make
-two columns incomparable are announced.
+A missing snapshot is refused rather than filled in, a change inside the measured
+noise is not sold as an improvement, and protocol differences are announced.
 """
 
 import json
@@ -99,8 +96,7 @@ class TestLoadSnapshots:
 
 class TestDatasetSelection:
     def test_only_datasets_present_everywhere_are_compared(self, tmp_path):
-        """A dataset measured in one snapshot but not another would make
-        half a column, which reads as a result rather than a gap."""
+        """A dataset measured in one snapshot but not another would make half a column, which reads as a result rather than a gap."""
         both = snapshot(dataset="scifact")
         one = snapshot(dataset="scifact")
         one["datasets"]["fiqa"] = one["datasets"]["scifact"]
@@ -215,9 +211,7 @@ class TestNoiseFloor:
 
 class TestSharedCommit:
     def test_same_sha_with_differing_components_is_announced(self):
-        """A working-tree change leaves both runs reporting one commit,
-        which reads as "the code did not change" -- the opposite of what
-        a before/after table claims."""
+        """A working-tree change leaves both runs reporting one commit, which reads as "the code did not change" -- the opposite of what a before/after."""
         snapshots = {
             "before": snapshot(sha="ec07db4", stemmer=None),
             "after": snapshot(sha="ec07db4", stemmer="porter"),
@@ -253,8 +247,7 @@ class TestComponentsTable:
         assert "builtin" in rendered and "porter" in rendered
 
     def test_cache_statistics_are_not_treated_as_a_component(self):
-        """Hit counts describe a run, not the system under test, and
-        would differ on every run without meaning anything."""
+        """Hit counts describe a run, not the system under test, and would differ on every run without meaning anything."""
         snap = snapshot()
         snap["datasets"]["scifact"]["components"]["embedding_cache"] = {"hits": 7}
         assert "embedding_cache" not in components_table({"a": snap}, ["a"], "scifact")
@@ -272,8 +265,7 @@ class TestComponentsTable:
 
 class TestCostTable:
     def test_latency_is_reported_beside_quality(self):
-        """A configuration that wins on nDCG while costing two orders of
-        magnitude more per query has not obviously won."""
+        """A configuration that wins on nDCG while costing two orders of magnitude more per query has not obviously won."""
         snapshots = {"a": snapshot(latency=138.5), "b": snapshot(latency=18010.3)}
         rendered = cost_table(snapshots, ["a", "b"], "scifact")
         assert "138.5" in rendered and "18,010.3" in rendered

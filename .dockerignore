@@ -1,0 +1,27 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+.env
+*.log
+
+# Build outputs and caches
+frontend/node_modules
+frontend/dist
+backend/.pytest_cache
+backend/.mypy_cache
+backend/htmlcov
+backend/coverage.xml
+
+# Evaluation harness: benchmark corpora and indexes are large and regenerable.
+backend/data/beir
+backend/data/eval_indexes
+backend/data/vector_store
+backend/evals
+backend/reports
+backend/tests
+backend/requirements-eval.txt
+
+# Media
+demo.mp4
+demo-*.png

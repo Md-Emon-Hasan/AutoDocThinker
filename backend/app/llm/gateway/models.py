@@ -6,7 +6,7 @@ from typing import Protocol
 class TaskCategory(str, Enum):
     """Declared purpose of an LLM call, used to route to a task-specific
     model. QUERY_REWRITE/COMPRESSION/RELEVANCE_SCORING/TITLE_GENERATION/
-    SELF_RAG_CRITIQUE have no real call site yet -- reserved so adding one
+    SELF_RAG_CRITIQUE have no real call site yet: reserved so adding one
     later doesn't need another breaking change to this enum."""
 
     ANSWER_GENERATION = "answer_generation"

@@ -40,5 +40,5 @@ class TestOutputGuardFailModes:
     def test_guard_crash_never_raises(self):
         guard = OutputGuard()
         with patch.object(OutputGuard, "_check", side_effect=RuntimeError("boom")):
-            # Must not propagate -- this call must not raise.
+            # Must not propagate: this call must not raise.
             guard.check("answer", "legal", {"groundedness": 0.9})

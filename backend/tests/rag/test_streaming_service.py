@@ -1,4 +1,4 @@
-"""Tests for app/rag/streaming.py::stream_query -- token streaming
+"""Tests for app/rag/streaming.py::stream_query: token streaming
 through the llm, node events for all five modes, budget events in deep
 mode."""
 

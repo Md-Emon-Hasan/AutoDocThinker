@@ -1,4 +1,4 @@
-"""Tests for app/memory/store.py::MemoryStore -- the shared episodic +
+"""Tests for app/memory/store.py::MemoryStore: the shared episodic +
 semantic store."""
 
 from app.memory.store import MemoryStore

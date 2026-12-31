@@ -3,14 +3,10 @@ from app.retrieval.confidence import DEFAULT_CONFIDENCE
 
 
 def retrieve_node(state: dict, retrieval) -> dict:
-    """Retrieve, and record how peaked the retrieval scores were.
+    """Retrieve, and record the retrieval confidence.
 
-    The confidence is captured here rather than derived later from
-    ``context_docs``, because by then the scores are gone: fusion,
-    reranking and compression all discard them, and what survives is a
-    list of documents whose shape says nothing about match quality.
-    That is precisely why the previous heuristic -- which saw only the
-    surviving documents -- could not work.
+    Captured here because fusion, reranking and compression all discard the
+    scores; by ``evaluate_node`` only the documents survive.
     """
     metadata_filter = state.get("metadata_filter")
     confidence = DEFAULT_CONFIDENCE
@@ -24,12 +20,7 @@ def retrieve_node(state: dict, retrieval) -> dict:
 
 
 def evaluate_node(state: dict) -> dict:
-    """Publish the retrieval confidence as the routing signal.
-
-    Retrieving nothing is scored 0.0 regardless: a confident-looking
-    score over an empty result set would route an unanswerable query
-    straight to the answer node.
-    """
+    """Publish the retrieval confidence as the routing signal."""
     if not state.get("context_docs"):
         confidence = 0.0
     else:
@@ -38,12 +29,10 @@ def evaluate_node(state: dict) -> dict:
 
 
 def web_search_node(state: dict, wiki) -> dict:
-    """Add a web result and mark the query as no longer low-confidence.
+    """Add a web result and clear the low-confidence flag.
 
-    The floor is the routing threshold itself, so that a query cannot
-    be sent round the fallback twice; reading it from configuration
-    keeps it in step with the threshold instead of drifting when that
-    is retuned.
+    The floor is the routing threshold itself, so a query cannot go round the
+    fallback twice.
     """
     wiki_doc = wiki.search(state["input"])
     docs = [*state.get("context_docs", []), wiki_doc]

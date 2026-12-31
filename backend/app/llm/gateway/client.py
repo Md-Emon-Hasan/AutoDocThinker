@@ -9,7 +9,7 @@ class LLMGateway:
 
     ``providers_by_task`` maps a TaskCategory to its ordered fallback
     chain (primary -> secondary -> tertiary). A missing/unconfigured
-    provider for a task simply isn't in that chain -- it never breaks
+    provider for a task simply isn't in that chain: it never breaks
     startup, it's just unavailable for routing.
     """
 

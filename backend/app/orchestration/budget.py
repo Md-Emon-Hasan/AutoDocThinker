@@ -10,7 +10,7 @@ def estimate_tokens(text: str) -> int:
 class Budget:
     """Enforces the four hard caps per deep query: max LLM calls, max
     tokens, max wall-clock time, max recursion depth. On exhaustion the
-    caller stops and synthesizes from partial results -- never
+    caller stops and synthesizes from partial results: never
     continues, never truncates silently. This is the difference between
     an impressive architecture and a runaway bill.
     """

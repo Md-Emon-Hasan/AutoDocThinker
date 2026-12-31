@@ -92,13 +92,7 @@ class TestRerankerDoesNotRescanCandidates:
         assert all(doc.reads <= 2 for doc in docs)
 
     def test_reads_per_document_do_not_grow_with_the_candidate_count(self):
-        """Total work must be linear in candidates, so reads *per document*
-        stay flat as the candidate set grows ten-fold.
-
-        Under the old implementation this ratio was ~9x: each document was
-        rescanned once per (document, term) pair, so a bigger candidate set
-        made every individual document more expensive as well.
-        """
+        """Total work must be linear in candidates, so reads *per document* stay flat as the candidate set grows ten-fold."""
         small = [
             CountingDocument("alpha beta gamma", {"chunk_id": f"s{i}"})
             for i in range(5)
@@ -183,10 +177,7 @@ class TestCandidateSetAwareCaching:
         assert cache.sets == writes_after_first
 
     def test_same_query_different_candidate_set(self):
-        """A TF-IDF score depends on the candidate set's document
-        frequencies, so the same chunk legitimately scores differently in
-        a different set. Keying the cache on (query, chunk) alone served
-        the first set's score to the second."""
+        """A TF-IDF score depends on the candidate set's document frequencies, so the same chunk legitimately scores differently in a different set."""
         shared = Document("alpha beta", {"chunk_id": "shared"})
         set_a = [shared] + [
             Document("alpha alpha alpha", {"chunk_id": f"a{i}"}) for i in range(5)

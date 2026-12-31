@@ -10,9 +10,7 @@ class _FakeProfile:
 
 
 class _RecordingRetrieval:
-    """Records exactly what it was called with, so tests can assert a
-    sub-agent only ever passes its OWN subtask query and metadata_filter
-    -- never the full shared state or other sub-tasks' results."""
+    """Records exactly what it was called with, so tests can assert a sub-agent only ever passes its OWN subtask query and metadata_filter: never."""
 
     def __init__(self, docs=None):
         self.docs = docs or []
@@ -63,9 +61,7 @@ class TestSubAgentScoping:
         assert retrieval.calls[0]["metadata_filter"] is scope_filter
 
     def test_does_not_receive_other_subtasks_results(self):
-        """SubAgent.run()'s only inputs are (subtask); there is no
-        parameter through which sibling sub-task results or full
-        conversation history could leak in."""
+        """SubAgent.run()'s only inputs are (subtask); there is no parameter through which sibling sub-task results or full conversation history could leak in."""
         import inspect
 
         signature = inspect.signature(SubAgent.run)

@@ -27,8 +27,7 @@ class TestRAGService:
         ]
 
     def test_crag_web_search_trigger(self, seeded_container):
-        """A query the corpus does not answer must reach the fallback,
-        and come back out of it no longer flagged as low confidence."""
+        """A query the corpus does not answer must reach the fallback, and come back out of it no longer flagged as low confidence."""
         result = seeded_container["rag"].query("unmatched", "general", "crag")
         threshold = get_config().crag_high_confidence
         assert result["metadata"]["confidence"] >= threshold

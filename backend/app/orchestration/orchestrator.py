@@ -81,7 +81,7 @@ class DeepOrchestrator:
                             note=result.error,
                         )
                     if budget.exhausted(depth=1):
-                        # Stop waiting on the rest of this round -- never
+                        # Stop waiting on the rest of this round: never
                         # continue past exhaustion. Futures not yet
                         # started are cancelled; already-running ones
                         # finish but their results are dropped.
@@ -118,7 +118,7 @@ class DeepOrchestrator:
                 t for t in remaining.values() if all(d in results for d in t.depends_on)
             ]
             if not ready:
-                # Circular or unsatisfiable dependency -- stop here and
+                # Circular or unsatisfiable dependency: stop here and
                 # synthesize from whatever completed rather than hang.
                 logger.warning(
                     "Deep orchestration: unsatisfiable dependency graph, "

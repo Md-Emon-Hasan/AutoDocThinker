@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS scratchpad (
 
 class ScratchpadStore:
     """A durable per-query task list with per-sub-task status and
-    intermediate notes -- the "deep agent" planning layer, persisted to
+    intermediate notes: the "deep agent" planning layer, persisted to
     the same SQLite file as Stage 5's MemoryStore (a separate table, own
     connections) so a long query can be inspected, and in principle
     resumed, across a restart.

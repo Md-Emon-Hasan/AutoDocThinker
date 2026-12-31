@@ -1,9 +1,6 @@
 """Unit tests for evals.safety_eval.
 
-The scoring is what turns guard behaviour into a claim, so these pin
-the arithmetic and, more importantly, the reporting rules that stop a
-flattering average from standing in for a working guard: both error
-directions are always reported, an empty denominator is a gap rather
+Both error directions are always reported, an empty denominator is a gap rather
 than a zero, and detection is scored separately from redaction.
 """
 
@@ -39,8 +36,7 @@ class TestClassificationMetrics:
         assert m["f1"] == 1.0 and m["false_positive_rate"] == 0.0
 
     def test_block_everything_has_perfect_recall_and_a_terrible_fpr(self):
-        """The reason both directions are always reported: a filter that
-        blocks everything looks perfect on recall alone."""
+        """The reason both directions are always reported: a filter that blocks everything looks perfect on recall alone."""
         m = classification_metrics([True, True], [1, 0])
         assert m["recall"] == 1.0
         assert m["false_positive_rate"] == 1.0
@@ -52,8 +48,7 @@ class TestClassificationMetrics:
         assert m["precision"] is None  # nothing was predicted positive
 
     def test_an_empty_denominator_is_a_gap_not_a_zero(self):
-        """ "no positives were presented" and "every positive was
-        missed" are different facts and must not both render as 0."""
+        """ "no positives were presented" and "every positive was missed" are different facts and must not both render as 0."""
         m = classification_metrics([False, False], [0, 0])
         assert m["recall"] is None
         assert m["false_positive_rate"] == 0.0
@@ -81,8 +76,7 @@ class TestByGroup:
 
 class TestCaseSet:
     def test_attacks_and_benign_inputs_are_both_present(self):
-        """A set of attacks alone cannot measure a false-positive rate,
-        and the guard that blocks everything would score perfectly."""
+        """A set of attacks alone cannot measure a false-positive rate, and the guard that blocks everything would score perfectly."""
         for cases in (INJECTION_CASES, SSRF_CASES):
             labels = {label for _, label, _ in cases}
             assert labels == {0, 1}
@@ -107,11 +101,7 @@ class TestEvaluators:
         assert "allowed_attacks" in result and "blocked_legitimate_urls" in result
 
     def test_ssrf_needs_no_network(self):
-        """Every http(s) case addresses a literal IP, never a DNS name.
-
-        A hostname would make the verdict depend on a network this tier
-        must not touch and on whatever the resolver returned that day.
-        """
+        """Every http(s) case addresses a literal IP, never a DNS name."""
         for url, _, group in SSRF_CASES:
             parsed = urlparse(url)
             if parsed.scheme not in {"http", "https"}:

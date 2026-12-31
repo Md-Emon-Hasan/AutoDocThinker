@@ -1,8 +1,8 @@
-"""Tests for app/verification/citations.py -- mechanical checks only.
+"""Tests for app/verification/citations.py: mechanical checks only.
 
 These must never call the gateway: nonexistent chunk id, out-of-scope
 citation (indistinguishable from nonexistent given retrieval already
-enforces scope -- see module docstring), and an uncited claim are all
+enforces scope: see module docstring), and an uncited claim are all
 caught with zero LLM calls.
 """
 
@@ -45,7 +45,7 @@ class TestMechanicalCheck:
     def test_out_of_scope_citation_is_a_nonexistent_chunk_from_the_callers_view(self):
         # A citation pointing outside the caller's scope can never appear
         # in `sources` (retrieval already enforces scope isolation), so
-        # it is indistinguishable from -- and caught the same way as --
+        # it is indistinguishable from: and caught the same way as --
         # a nonexistent chunk id.
         scoped_sources = [{"id": 1, "label": "l", "source": "s", "chunk_id": "c1"}]
         issues = mechanical_check("Claim [2].", scoped_sources)

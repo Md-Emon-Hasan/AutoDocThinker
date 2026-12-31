@@ -1,4 +1,4 @@
-"""A newer contradicting fact supersedes the old one -- marked
+"""A newer contradicting fact supersedes the old one: marked
 superseded, never deleted, never retrieved again."""
 
 import json

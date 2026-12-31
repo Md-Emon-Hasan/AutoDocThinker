@@ -1,9 +1,9 @@
-# Evaluation — AutoDocThinker
+# Evaluation: AutoDocThinker
 
-Generated 2026-12-31 19:00 from
+Generated 2026-12-31 21:13 from
 `reports/baseline/evaluation_results.json`
-(commit `ec07db4-dirty`, Python 3.11.9,
-seed 0, wall clock 137.6s,
+(commit `821bd56-dirty`, Python 3.11.9,
+seed 0, wall clock 217.9s,
 **0 API calls**).
 
 Reproduce exactly this snapshot:
@@ -26,7 +26,7 @@ one judged document can yield several chunks; documents are ranked by the best
 rank any of their chunks reached (MaxP) and scored at document level, which is
 where the relevance judgements live.
 
-This snapshot covers **scifact**. The shipped protocol fixes two BEIR benchmarks in advance -- SciFact and FiQA-2018 -- precisely so that the more flattering one cannot be chosen after the fact; a snapshot holding fewer than both is a partial run and is reported as one.
+This snapshot covers **scifact**. The shipped protocol fixes two BEIR benchmarks in advance: SciFact and FiQA-2018: precisely so that the more flattering one cannot be chosen after the fact; a snapshot holding fewer than both is a partial run and is reported as one.
 
 **Baselines.** Every number is reported against the simple things the
 architecture claims to beat: a random ranking as the floor, and BM25 alone as
@@ -87,10 +87,10 @@ Our BM25 baseline measures **0.6870** nDCG@10 against a published BEIR reference
 | Configuration | Failure@10 | Rank p90 | Coverage | Routing AUC | Routing AUC (old) | p95 ms |
 |---|---|---|---|---|---|---|
 | Random (floor) | 1.0000 | 0.0 | 0.4430 | n/a | n/a | 0.0 |
-| BM25 only (baseline) | 0.1567 | 5.0 | 0.3930 | 0.8093 | 0.4901 | 55.0 |
-| Dense only | 0.7444 ±0.0084 | 6.3 ±0.6 | 0.3580 ±0.0005 | 0.5000 | 0.4643 ±0.0180 | 31.7 ±4.1 |
-| RRF hybrid | 0.2656 ±0.0038 | 7.3 ±0.6 | 0.3857 ±0.0004 | 0.7991 ±0.0021 | 0.5402 ±0.0066 | 64.1 ±3.1 |
-| RRF + rerank (production) | 0.4078 ±0.0019 | 7.0 | 0.3442 ±0.0004 | 0.7389 ±0.0064 | 0.5076 ±0.0061 | 126.7 ±6.0 |
+| BM25 only (baseline) | 0.1567 | 5.0 | 0.3930 | 0.8093 | 0.4901 | 233.1 |
+| Dense only | 0.7444 ±0.0084 | 6.3 ±0.6 | 0.3580 ±0.0005 | 0.5000 | 0.4643 ±0.0180 | 41.0 ±22.3 |
+| RRF hybrid | 0.2656 ±0.0038 | 7.3 ±0.6 | 0.3857 ±0.0004 | 0.7991 ±0.0021 | 0.5402 ±0.0066 | 134.5 ±53.7 |
+| RRF + rerank (production) | 0.4078 ±0.0019 | 7.0 | 0.3442 ±0.0004 | 0.7389 ±0.0064 | 0.5076 ±0.0061 | 188.4 ±36.3 |
 
 **Lift against the baseline**
 

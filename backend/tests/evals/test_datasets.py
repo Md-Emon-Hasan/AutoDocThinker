@@ -1,9 +1,4 @@
-"""Unit tests for evals.datasets.
-
-No network and no real corpora: each test builds a miniature BEIR
-directory on disk, so the loader's validation is exercised against
-exactly the malformations it exists to catch.
-"""
+"""Unit tests for evals.datasets."""
 
 import json
 import zipfile
@@ -103,8 +98,7 @@ class TestLoad:
             load("toy", tmp_path)
 
     def test_empty_documents_are_counted_not_dropped(self, tmp_path):
-        """Keeping them preserves comparability with published numbers,
-        which were computed over the corpus as shipped."""
+        """Keeping them preserves comparability with published numbers, which were computed over the corpus as shipped."""
         write_beir(
             tmp_path,
             corpus_lines=[
@@ -172,8 +166,7 @@ class TestEvaluationQueries:
 
 class TestDownloadSafety:
     def test_zip_entry_escaping_the_destination_is_refused(self, tmp_path, monkeypatch):
-        """A downloaded archive is untrusted input: an entry named
-        '../evil' must not be able to write outside its directory."""
+        """A downloaded archive is untrusted input: an entry named '../evil' must not be able to write outside its directory."""
         archive = tmp_path / "toy.zip"
         with zipfile.ZipFile(archive, "w") as zf:
             zf.writestr("../escaped.txt", "nope")

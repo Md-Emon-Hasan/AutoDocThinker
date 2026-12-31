@@ -1,7 +1,7 @@
 """Tests for session-scoped index isolation (Stage 2).
 
 Ingest into session A, query from session B: no chunk, citation, or
-answer content from A should appear -- via the vector (dense) path, the
+answer content from A should appear: via the vector (dense) path, the
 BM25 (sparse) path, and the answer cache. "shared" is reachable from
 every session. Ingestion with no scope must NOT land in "shared".
 """
@@ -93,9 +93,7 @@ class TestScopeIsolation:
         assert response.json()["scope"] != "shared"
 
     def test_unscoped_ingest_then_unscoped_query_still_works(self):
-        """The ordinary 'ingest then ask' flow for a caller that manages
-        no scope tokens at all must keep working (both default to the
-        same anonymous scope)."""
+        """The ordinary 'ingest then ask' flow for a caller that manages no scope tokens at all must keep working (both default to the same anonymous scope)."""
         client = TestClient(app)
         client.post("/ingest/text", json={"text": "unscoped alpha beta content"})
         index = container()["index"]

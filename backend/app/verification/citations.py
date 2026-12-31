@@ -1,7 +1,7 @@
 """Mechanical (zero-LLM-call) citation and groundedness checks.
 
 Out-of-scope citations and nonexistent citations collapse to the same
-check here, since retrieval already enforces scope isolation -- a chunk
+check here, since retrieval already enforces scope isolation: a chunk
 outside the caller's scope could never have been retrieved to cite.
 """
 

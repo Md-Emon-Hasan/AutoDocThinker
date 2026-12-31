@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.11-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org) [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/) [![LangGraph](https://img.shields.io/badge/LangGraph-1C1C1C?style=for-the-badge&logo=langchain&logoColor=white)](https://langchain-ai.github.io/langgraph/) [![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)](https://pytorch.org/) [![Hugging Face](https://img.shields.io/badge/Hugging%20Face-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)](https://huggingface.co/) [![ChromaDB](https://img.shields.io/badge/ChromaDB-000000?style=for-the-badge&logo=chromadb&logoColor=white)](https://www.trychroma.com/) [![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com/) [![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/) [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/) [![Groq](https://img.shields.io/badge/Groq-000000?style=for-the-badge&logo=groq&logoColor=white)](https://groq.com/) [![Version](https://img.shields.io/badge/version-4.0.0-brightgreen?style=for-the-badge)](https://github.com/Md-Emon-Hasan/AutoDocThinker)
 
-Most teams keep their real knowledge locked inside documents nobody has time to read: contracts, medical guidelines, policy manuals, financial reports. **AutoDocThinker** turns that pile into an assistant you ask in plain language, and it answers with the exact source it used. It checks its answer against the documents, logs what it did, and holds back anything uncertain for a human to approve. Crucially, **when the documents do not contain the answer it says so instead of inventing one** — measured on a public benchmark, it declined every time the evidence was missing and never cited a source that did not exist. Hours of reading become one question, each answer costs less to produce, and the result is safe to put in front of customers in healthcare, law and finance.
+Most teams keep their real knowledge locked inside documents nobody has time to read: contracts, medical guidelines, policy manuals, financial reports. **AutoDocThinker** turns that pile into an assistant you ask in plain language, and it answers with the exact source it used. It checks its answer against the documents, logs what it did, and holds back anything uncertain for a human to approve. Crucially, **when the documents do not contain the answer it says so instead of inventing one** — measured on a public benchmark, it declined every time the evidence was missing and never cited a source that did not exist.
 
 Under the hood it is an **Agentic RAG** system on a **Modular Monolithic Architecture** built with **FastAPI, LangGraph and ChromaDB**. A **five-mode workflow engine** (Naive, Advanced, CRAG, Self-RAG, Deep) routes each question to the cheapest path that answers it, while **Hybrid Search** fuses dense retrieval with **BM25** through **Reciprocal Rank Fusion**. Every answer clears a **Verifier Agent** and a **Governance layer** (PII, prompt-injection and SSRF guards, audit trail), backed by seven domain presets, session-scoped index isolation, a four-layer cache, an **LLM Gateway** with ordered fallback, long-term memory and a streaming chat UI. What separates it from a demo is that all of it is **measured**: a reproducible harness scored retrieval on **BEIR**, more than doubled it, and found four performance bugs and three security defects. See **[Evaluation](#evaluation)**.
 
@@ -152,17 +152,6 @@ Each is covered by a regression test that fails against the previous code. Two r
 against the architecture and ship anyway: **cross-encoder reranking scores below plain RRF**
 (0.6920 vs 0.7135) at ~340× the latency, so it is **disabled by default**, and the dense leg
 defaults to a hashing stand-in rather than a trained model so CI runs offline.
-
-**Kept honest by:** baselines on every table · the published BEIR reference as a protocol check ·
-repeated index builds with `±` reported · a fixed seed and a persisted index · queries and
-relevance judgements never indexed · failed queries scored as misses, never skipped ·
-mathematically identical metrics collapsed and reported once · non-accuracy metrics (latency,
-cost, coverage, calibration) alongside accuracy · every case checkpointed so an interrupted run
-resumes instead of paying twice · partial runs labelled as partial.
-
-> The attack cases were written for this repository, so a perfect guard score measures coverage of
-> the families that were considered, not of all attacks. The set deliberately includes published
-> bypasses the implementation did not handle, which is why the "before" column is not already 1.00.
 
 ---
 
@@ -929,7 +918,7 @@ This project uses **GitHub Actions** for continuous integration and deployment.
 
 ---
 
-## ***
+## **Developer**
 
 **Md Emon Hasan** — Machine Learning Engineer
 

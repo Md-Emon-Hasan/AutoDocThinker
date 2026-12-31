@@ -1,11 +1,7 @@
 import logging
-from concurrent.futures import (
-    ThreadPoolExecutor,
-)
+from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeoutError
-from concurrent.futures import (
-    as_completed,
-)
+from concurrent.futures import as_completed
 from uuid import uuid4
 
 from app.orchestration.budget import Budget, estimate_tokens

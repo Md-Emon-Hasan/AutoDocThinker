@@ -2,9 +2,7 @@
 document_processor, file_validation, metadata, source_id, supported_types, service."""
 
 from app.indexing.hybrid_index import HybridIndex
-from app.ingestion.service import (
-    IngestionService,
-)
+from app.ingestion.service import IngestionService
 
 
 class TestIngestionService:

@@ -40,16 +40,18 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install flake8 black isort pytest pytest-cov
+          # Pinned: an unpinned formatter release reformats nothing in the repo
+          # but fails the check, turning a green build red with no code change.
+          pip install flake8==7.3.0 black==26.5.1 isort==7.0.0 pytest==8.2.0 pytest-cov==5.0.0
       
       - name: Run isort
-        run: isort --check-only --diff app/ tests/
+        run: isort --check-only --diff app/ tests/ evals/
       
       - name: Run Black
-        run: black --check --diff app/ tests/
+        run: black --check --diff app/ tests/ evals/
       
       - name: Run Flake8
-        run: flake8 app/ tests/ --max-line-length=120 --ignore=E501,W503,E203
+        run: flake8 app/ tests/ evals/ --max-line-length=120 --ignore=E501,W503,E203
       
       - name: Run tests with coverage
         env:

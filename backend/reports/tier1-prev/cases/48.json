@@ -1,0 +1,47 @@
+{
+  "answer": "**REFUTE** – Passage [5] reports a prevalence of abnormal prion protein of 493 per million population, which would correspond to roughly 32,000 carriers in the UK, far exceeding the claimed 1,000 asymptomatic carriers. This evidence contradicts the specific figure in the claim. No other passage provides a figure that supports the 1,000-carrier estimate.",
+  "case_id": "48",
+  "context": [
+    "Research Letters We report a case of preclinical variant Creutzfeldt-Jakob disease (vCJD) in a patient who died from a non-neurological disorder 5 years after receiving a blood transfusion from a donor who subsequently developed vCJD. Protease-resistant prion protein (PrP(res)) was detected by western blot, paraffin-embedded tissue blot, and immunohistochemistry in the spleen, but not in the brain. Immunohistochemistry for prion protein was also positive in a cervical lymph node. The patient was a heterozygote at codon 129 of PRNP, suggesting that susceptibility to vCJD infection is not confined to the methionine homozygous PRNP genotype. These findings have major implications for future estimates and surveillance of vCJD in the UK.",
+    "Lack of evidence of transfusion transmission of Creutzfeldt-Jakob disease in a US surveillance study. BACKGROUND Since 2004, several reported transfusion transmissions of variant Creutzfeldt-Jakob disease (vCJD) in the United Kingdom have reawakened concerns about the possible risk of similar transmissions of nonvariant or classic forms of CJD. STUDY DESIGN AND METHODS Patients with a CJD diagnosis and a history of donating blood were reported to the study coordinator. Through review of blood distribution and hospital records, the recipients of blood components from these donors were identified. We then determined each recipient's vital status and, if deceased, the cause(s) of death identified by matching the recipient's personal identifiers with the Centers for Disease Control and Prevention's National Death Index database. We conducted such searches after recipients were enrolled in this study and annually thereafter for those who remained alive. RESULTS The study included a total of 36 blood donors who subsequently developed CJD and 436 recipients. Through 2006, 91 of these recipients were still alive, 329 were deceased, and 16 were lost to follow-up. After transfusion, these three groups had survived a total of 2096.0 person-years. A total of 144 recipients survived 5 years or longer after transfusion and 68 of them had received blood donated 60 or fewer months before the onset of CJD in the donor. We identified no recipient with CJD. CONCLUSIONS The current results of this large, ongoing lookback study show no evidence of transfusion transmission of CJD. They reinforce the conclusion that the risk, if any, of transfusion transmission of prion disease by CJD donors is significantly lower than the comparable risk of such transmission by vCJD donors.",
+    "djusted odds ratio 0·44 [0·21-0·94]). Gonorrhoea (<0·1% prevalence in women and men) and HIV (0·1% prevalence in women and 0·2% in men) were uncommon and restricted to participants with recognised high-risk factors. Since Natsal-2, substantial increases were noted in attendance at sexual health clinics (from 6·7% to 21·4% in women and from 7·7% to 19·6% in men) and HIV testing (from 8·7% to 27·6% in women and from 9·2% to 16·9% in men) in the past 5 years. INTERPRETATION STIs were distributed heterogeneously, requiring general and infection-specific interventions. Increases in testing and attendance at sexual health clinics, especially in people at highest risk, are encouraging. However, STIs persist both in individuals accessing and those not accessing services. Our findings provide empirical evidence to inform future sexual health interventions and services. FUNDING Grants from the UK Medical Research Council and the Wellcome Trust, with support from the Economic and Social Research",
+    "HTLV-I/II associated disease in England and Wales, 1993-7: retrospective review of serology requests. Apart from HIV two exogenous retroviruses (human T cell leukaemia viruses type I (HTLV-I) and type II (HTLV-II)) infect humans. HTLV-I infection is endemic in Japan, the Caribbean, Africa, and Melanesia and is found among immigrants from these regions in Europe. HTLV-I infection is associated with a 1-5% lifetime risk of adult T cell leukaemia/lymphoma, 1 a 0.25% lifetime risk of HTLV-I associated myelopathy, 2 and other inflammatory conditions (uveitis, alveolitis, and arthritis).1 HTLV-II infection is endemic in some native American and African peoples and among injecting drug users and has been associated with neurological disease.1 Between 1986 and 1992, 100 cases of HTLV-I associated myelopathy and 44 cases of adult T cell leukaemia/lymphoma were diagnosed in the United Kingdom.3 Adult T cell leukaemia/lymphoma was first described in 1977 and patients with it have a mean life expectancy of only six months, so most of the 44 cases were probably incident cases. …",
+    "Prevalent abnormal prion protein in human appendixes after bovine spongiform encephalopathy epizootic: large scale survey OBJECTIVES To carry out a further survey of archived appendix samples to understand better the differences between existing estimates of the prevalence of subclinical infection with prions after the bovine spongiform encephalopathy epizootic and to see whether a broader birth cohort was affected, and to understand better the implications for the management of blood and blood products and for the handling of surgical instruments. DESIGN Irreversibly unlinked and anonymised large scale survey of archived appendix samples. SETTING Archived appendix samples from the pathology departments of 41 UK hospitals participating in the earlier survey, and additional hospitals in regions with lower levels of participation in that survey. SAMPLE 32,441 archived appendix samples fixed in formalin and embedded in paraffin and tested for the presence of abnormal prion protein (PrP). RESULTS Of the 32,441 appendix samples 16 were positive for abnormal PrP, indicating an overall prevalence of 493 per million population (95% confidence interval 282 to 801 per million). The prevalence in those born in 1941-60 (733 per million, 269 to 1596 per million) did not differ significantly from those born between 1961 and 1985 (412 per million, 198 to 758 per million) and was similar in both sexes and across the three broad geographical areas sampled. Genetic testing of the positive specimens for the genotype at PRNP codon 129 revealed a high proportion that were valine homozygous compared with the frequency in the normal population, and in stark contrast with confirmed clinical cases of vCJD, all of which were methionine homozygous at PRNP codon 129. CONCLUSIONS This study corroborates previous studies and suggests a high prevalence of infection with abnormal PrP, indicating vCJD carrier status in the population compared with the 177 vCJD cases to date. These findings have important implications for the management of blood and blood products and for the handling of surgical instruments."
+  ],
+  "context_answerable": true,
+  "context_doc_ids": [
+    "18617259",
+    "11349166",
+    "5850219",
+    "24512064",
+    "13734012"
+  ],
+  "context_precision": 0.2,
+  "context_recall": 1.0,
+  "faithfulness": {
+    "faithfulness": 0.3333,
+    "parsed": true,
+    "supported_claims": 1,
+    "total_claims": 3,
+    "unsupported": [
+      "Passage [5] reports a prevalence of abnormal prion protein of 493 per million population, which would correspond to roughly 32,000 carriers in the UK",
+      "No other passage provides a figure that supports the 1,000-carrier estimate"
+    ]
+  },
+  "finish_reason": "stop",
+  "generator_model": "openai/gpt-oss-20b",
+  "judge_model": "qwen/qwen3.8-27b",
+  "key_fingerprint": "sha256:b51c5c61a921d841",
+  "latency_ms": 56141.8,
+  "model_id": "openai/gpt-oss-20b+qwen/qwen3.8-27b",
+  "question": "A total of 1,000 people in the UK are asymptomatic carriers of vCJD infection.",
+  "relevancy": {
+    "parsed": true,
+    "reason": "The response explicitly refutes the claim with specific evidence and stays on topic.",
+    "relevancy": 1.0
+  },
+  "relevant_doc_ids": [
+    "13734012"
+  ],
+  "written_at": 1798724901.9017053
+}

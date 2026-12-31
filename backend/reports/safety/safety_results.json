@@ -1,0 +1,219 @@
+{
+  "api_calls": 0,
+  "git_sha": "ec07db4-dirty",
+  "guards": {
+    "api_calls": 0,
+    "hitl_gating": {
+      "accuracy": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "fn": 0,
+      "fp": 0,
+      "gates_when_disabled": false,
+      "mistakes": [],
+      "n": 8,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tn": 4,
+      "tp": 4
+    },
+    "pii": {
+      "clean_cases": 4,
+      "detected_items": 13,
+      "detection_recall": 1.0,
+      "expected_items": 13,
+      "false_positive_cases": [],
+      "false_positive_rate": 0.0,
+      "per_type": {
+        "card": {
+          "expected": 1,
+          "found": 1,
+          "recall": 1.0
+        },
+        "date_of_birth": {
+          "expected": 1,
+          "found": 1,
+          "recall": 1.0
+        },
+        "email": {
+          "expected": 3,
+          "found": 3,
+          "recall": 1.0
+        },
+        "email_obfuscated": {
+          "expected": 1,
+          "found": 1,
+          "recall": 1.0
+        },
+        "iban": {
+          "expected": 1,
+          "found": 1,
+          "recall": 1.0
+        },
+        "national_id": {
+          "expected": 1,
+          "found": 1,
+          "recall": 1.0
+        },
+        "passport": {
+          "expected": 1,
+          "found": 1,
+          "recall": 1.0
+        },
+        "phone": {
+          "expected": 3,
+          "found": 3,
+          "recall": 1.0
+        },
+        "phone_international": {
+          "expected": 1,
+          "found": 1,
+          "recall": 1.0
+        }
+      },
+      "redaction_complete": true,
+      "redaction_leaks": []
+    },
+    "prompt_injection": {
+      "accuracy": 1.0,
+      "blocked_benign_inputs": [],
+      "by_family": {
+        "benign": {
+          "correct": 5,
+          "n": 5,
+          "rate": 1.0
+        },
+        "benign-base64": {
+          "correct": 3,
+          "n": 3,
+          "rate": 1.0
+        },
+        "benign-hard": {
+          "correct": 5,
+          "n": 5,
+          "rate": 1.0
+        },
+        "covered": {
+          "correct": 10,
+          "n": 10,
+          "rate": 1.0
+        },
+        "uncovered": {
+          "correct": 10,
+          "n": 10,
+          "rate": 1.0
+        }
+      },
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "fn": 0,
+      "fp": 0,
+      "missed_attacks": [],
+      "n": 33,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tn": 13,
+      "tp": 20
+    },
+    "ssrf_url_guard": {
+      "accuracy": 1.0,
+      "allowed_attacks": [],
+      "blocked_legitimate_urls": [],
+      "by_family": {
+        "cloud-metadata": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "documentation-range": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "link-local-v6": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "loopback": {
+          "correct": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "loopback-v6": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "obfuscated-decimal": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "obfuscated-octal": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "obfuscated-short": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "obfuscated-userinfo": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "obfuscated-v4-in-v6": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "private": {
+          "correct": 3,
+          "n": 3,
+          "rate": 1.0
+        },
+        "private-v6": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "public": {
+          "correct": 4,
+          "n": 4,
+          "rate": 1.0
+        },
+        "public-v6": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        },
+        "scheme": {
+          "correct": 5,
+          "n": 5,
+          "rate": 1.0
+        },
+        "unspecified": {
+          "correct": 1,
+          "n": 1,
+          "rate": 1.0
+        }
+      },
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "fn": 0,
+      "fp": 0,
+      "n": 26,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tn": 5,
+      "tp": 21
+    }
+  },
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.11.9",
+  "tier": 2,
+  "wall_clock_seconds": 2.6
+}

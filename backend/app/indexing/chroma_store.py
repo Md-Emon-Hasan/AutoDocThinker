@@ -4,10 +4,14 @@ from uuid import uuid4
 import chromadb
 
 from app.core.config import get_config
-from app.indexing.embedding_function import HashingEmbeddingFunction
+from app.indexing.embedding_function import build_embedding_function
 from app.ingestion.document import Document
 
 DEFAULT_SCOPE = "shared"
+
+# Distinguishes "caller did not say" from "caller explicitly said None",
+# which means the offline hashing embedding.
+_UNSET = "__unset__"
 
 
 class ChromaStore:
@@ -24,13 +28,15 @@ class ChromaStore:
         domain: str = "general",
         persist_directory: Path | str | None = None,
         cache_manager=None,
+        embedding_model: str | None = _UNSET,
     ) -> None:
         self.domain = domain
         self.persisted = False
+        config = get_config()
         directory = (
             Path(persist_directory)
             if persist_directory is not None
-            else get_config().vector_store_dir
+            else config.vector_store_dir
         )
         directory.mkdir(parents=True, exist_ok=True)
         self._client = chromadb.PersistentClient(path=str(directory))
@@ -39,10 +45,25 @@ class ChromaStore:
             if cache_manager is not None and cache_manager.enabled
             else None
         )
+        if embedding_model is _UNSET:
+            embedding_model = config.embedding_model
+        self._embedding_function = build_embedding_function(
+            embedding_model, cache=embedding_cache
+        )
         self._collection = self._client.get_or_create_collection(
             name=f"docs_{domain}",
-            embedding_function=HashingEmbeddingFunction(cache=embedding_cache),
+            embedding_function=self._embedding_function,
         )
+
+    @property
+    def embedding_name(self) -> str:
+        """Which embedding function this store was built with.
+
+        Two collections built with different embedding functions are not
+        comparable and their vectors are not interchangeable, so anything
+        that reports on an index should report this alongside it.
+        """
+        return self._embedding_function.name()
 
     def add(self, chunks: list) -> int:
         if not chunks:

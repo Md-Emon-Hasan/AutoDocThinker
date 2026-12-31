@@ -1,0 +1,44 @@
+{
+  "answer": "SUPPORT [1] – The passage states that “autoimmune regulator (Aire) … is inducibly expressed in human and mouse tumor keratinocytes” and that Aire is required for skin tumorigenesis in mice, indicating that AIRE is indeed expressed in some skin tumors.",
+  "case_id": "50",
+  "context": [
+    "Keratin-dependent regulation of Aire and gene expression in skin tumor keratinocytes Expression of the intermediate filament protein keratin 17 (K17) is robustly upregulated in inflammatory skin diseases and in many tumors originating in stratified and pseudostratified epithelia. We report that autoimmune regulator (Aire), a transcriptional regulator, is inducibly expressed in human and mouse tumor keratinocytes in a K17-dependent manner and is required for timely onset of Gli2-induced skin tumorigenesis in mice. The induction of Aire mRNA in keratinocytes depends on a functional interaction between K17 and the heterogeneous nuclear ribonucleoprotein hnRNP K. Further, K17 colocalizes with Aire protein in the nucleus of tumor-prone keratinocytes, and each factor is bound to a specific promoter region featuring an NF-κB consensus sequence in a relevant subset of K17- and Aire-dependent proinflammatory genes. These findings provide radically new insight into keratin intermediate filament and Aire function, along with a molecular basis for the K17-dependent amplification of inflammatory and immune responses in diseased epithelia.",
+    "Control of central and peripheral tolerance by Aire. The negative selection of self-reactive thymocytes depends on the expression of tissue-specific antigens by medullary thymic epithelial cells. The autoimmune regulator (Aire) protein plays an important role in turning on these antigens, and the absence of even one Aire-induced tissue-specific antigen in the thymus can lead to autoimmunity in the antigen-expressing target organ. Recently, Aire protein has been detected in peripheral lymphoid organs, suggesting that peripheral Aire plays a complementary role here. In these peripheral sites, Aire was found to regulate the expression of a group of tissue-specific antigens that is distinct from those expressed in the thymus. Furthermore, transgenic antigen expression in extrathymic Aire-expressing cells (eTACs) can mediate deletional tolerance, but the immunological relevance of Aire-dependent, endogenous tissue-specific antigens remains to be determined.",
+    "Aire deficiency promotes TRP-1-specific immune rejection of melanoma. The thymic transcription factor autoimmune regulator (Aire) prevents autoimmunity in part by promoting expression of tissue-specific self-antigens, which include many cancer antigens. For example, AIRE-deficient patients are predisposed to vitiligo, an autoimmune disease of melanocytes that is often triggered by efficacious immunotherapies against melanoma. Therefore, we hypothesized that Aire deficiency in mice may elevate immune responses to cancer and provide insights into how such responses might be triggered. In this study, we show that Aire deficiency decreases thymic expression of TRP-1 (TYRP1), which is a self-antigen in melanocytes and a cancer antigen in melanomas. Aire deficiency resulted in defective negative selection of TRP-1-specific T cells without affecting thymic numbers of regulatory T cells. Aire-deficient mice displayed elevated T-cell immune responses that were associated with suppression of melanoma outgrowth. Furthermore, transplantation of Aire-deficient thymic stroma was sufficient to confer more effective immune rejection of melanoma in an otherwise Aire wild-type host. Together, our work showed how Aire deficiency can enhance immune responses against melanoma and how manipulating TRP-1-specific T-cell negative selection may offer a logical strategy to enhance immune rejection of melanoma.",
+    "The Immune Response to Melanoma Is Limited by Thymic Selection of Self-Antigens The expression of melanoma-associated antigens (MAA) being limited to normal melanocytes and melanomas, MAAs are ideal targets for immunotherapy and melanoma vaccines. As MAAs are derived from self, immune responses to these may be limited by thymic tolerance. The extent to which self-tolerance prevents efficient immune responses to MAAs remains unknown. The autoimmune regulator (AIRE) controls the expression of tissue-specific self-antigens in thymic epithelial cells (TECs). The level of antigens expressed in the TECs determines the fate of auto-reactive thymocytes. Deficiency in AIRE leads in both humans (APECED patients) and mice to enlarged autoreactive immune repertoires. Here we show increased IgG levels to melanoma cells in APECED patients correlating with autoimmune skin features. Similarly, the enlarged T cell repertoire in AIRE(-/-) mice enables them to mount anti-MAA and anti-melanoma responses as shown by increased anti-melanoma antibodies, and enhanced CD4(+) and MAA-specific CD8(+) T cell responses after melanoma challenge. We show that thymic expression of gp100 is under the control of AIRE, leading to increased gp100-specific CD8(+) T cell frequencies in AIRE(-/-) mice. TRP-2 (tyrosinase-related protein), on the other hand, is absent from TECs and consequently TRP-2 specific CD8(+) T cells were found in both AIRE(-/-) and AIRE(+/+) mice. This study emphasizes the importance of investigating thymic expression of self-antigens prior to their inclusion in vaccination and immunotherapy strategies.",
+    "Growth and invasion of human melanomas in human skin grafted to immunodeficient mice. An orthotopic model of human melanoma was developed in which malignant cells were injected into human skin grafted to nude and SCID mice. Melanoma cells proliferated and invaded the human skin grafts with characteristic patterns. Three of six melanomas grew as multiple nodules and infiltered the grafts without major architectural changes in the dermis, whereas the others invaded the dermis along collagen fibers with prominent endothelial vessels. By contrast, melanoma cells inoculated into mouse skin grew as diffusely expanding nodules that did not invade the murine dermis. In human skin grafts, human melanoma cells were angiogenic for human blood vessels, and murine vessels were only found at the periphery of grafts. Tumor cells invaded the human vessels, and four out of seven cell lines metastasized to lungs, suggesting that this model is useful to determine in vivo the interactions between normal and malignant human cells."
+  ],
+  "context_answerable": true,
+  "context_doc_ids": [
+    "12580014",
+    "39559521",
+    "25738896",
+    "18488986",
+    "12489130"
+  ],
+  "context_precision": 0.2,
+  "context_recall": 1.0,
+  "faithfulness": {
+    "faithfulness": 1.0,
+    "parsed": true,
+    "supported_claims": 2,
+    "total_claims": 2,
+    "unsupported": []
+  },
+  "finish_reason": "stop",
+  "generator_model": "openai/gpt-oss-20b",
+  "judge_model": "qwen/qwen3.8-27b",
+  "key_fingerprint": "sha256:b51c5c61a921d841",
+  "latency_ms": 778.7,
+  "model_id": "openai/gpt-oss-20b+qwen/qwen3.8-27b",
+  "question": "AIRE is expressed in some skin tumors.",
+  "relevancy": {
+    "parsed": true,
+    "reason": "The response explicitly supports the claim by citing evidence that AIRE is expressed in tumor keratinocytes, directly addressing the specific assertion.",
+    "relevancy": 1.0
+  },
+  "relevant_doc_ids": [
+    "12580014"
+  ],
+  "written_at": 1798724905.0406425
+}

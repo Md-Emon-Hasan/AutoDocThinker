@@ -9,6 +9,19 @@ langgraph>=1.2.0
 chromadb>=0.5.0
 rank-bm25>=0.2.2
 cachetools>=5.3.0
+# Porter stemming for the lexical index. Measured on SciFact train:
+# 0.6951 nDCG@10 with Porter vs 0.6808 with the inline fallback in
+# app/indexing/tokenizer.py and 0.6555 with no stemming at all.
+# PorterStemmer needs no corpus download, so this stays offline-safe.
+nltk>=3.8.0
+# Real dense embeddings and cross-encoder reranking. Both are OPTIONAL
+# at runtime: they activate only when RAGConfig.embedding_model /
+# reranker_model name a model, and fall back to the dependency-free
+# hashing embedding and TF-IDF reranker otherwise. That default keeps
+# the test suite and CI free of model downloads (no network), which is
+# why these are loaded lazily rather than at import time.
+torch>=2.0.0
+sentence-transformers>=3.0.0
 pytest>=7.4.0
 pytest-cov>=4.1.0
 httpx>=0.26.0

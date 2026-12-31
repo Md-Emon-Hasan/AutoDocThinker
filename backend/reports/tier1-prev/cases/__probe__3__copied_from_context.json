@@ -1,0 +1,13 @@
+{
+  "case_id": "__probe__3__copied_from_context",
+  "expected": "high",
+  "faithfulness": 1.0,
+  "key_fingerprint": "sha256:b51c5c61a921d841",
+  "model_id": "qwen/qwen3.8-27b",
+  "parsed": true,
+  "probe": "copied_from_context",
+  "supported_claims": 3,
+  "total_claims": 3,
+  "unsupported": [],
+  "written_at": 1798724966.4540522
+}

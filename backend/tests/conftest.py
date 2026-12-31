@@ -1,5 +1,6 @@
 """Root-level conftest: shared fixtures for the entire test suite."""
 
+import inspect
 import os
 
 import pytest
@@ -66,16 +67,17 @@ def _isolate_chroma_store(tmp_path, monkeypatch):
     """
     original_init = ChromaStore.__init__
     chroma_dir = tmp_path / "chroma"
+    signature = inspect.signature(original_init)
 
-    def _scoped_init(
-        self, domain="general", persist_directory=None, cache_manager=None
-    ):
-        original_init(
-            self,
-            domain=domain,
-            persist_directory=persist_directory or chroma_dir,
-            cache_manager=cache_manager,
-        )
+    def _scoped_init(self, *args, **kwargs):
+        # Bind through the real signature rather than restating it, so a
+        # new ChromaStore parameter cannot silently break every test
+        # that constructs one.
+        bound = signature.bind_partial(self, *args, **kwargs)
+        bound.apply_defaults()
+        if not bound.arguments.get("persist_directory"):
+            bound.arguments["persist_directory"] = chroma_dir
+        original_init(*bound.args, **bound.kwargs)
 
     monkeypatch.setattr(ChromaStore, "__init__", _scoped_init)
     yield

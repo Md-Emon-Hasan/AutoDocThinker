@@ -1,0 +1,44 @@
+{
+  "answer": "SUPPORT [1] – Passage [1] states that ADAR1 forms a complex with Dicer via direct protein‑protein interaction and that ADAR1 increases the maximum rate (Vmax) of pre‑miRNA cleavage by Dicer, thereby facilitating miRNA processing. This directly supports the claim that ADAR1 binds to Dicer to cleave pre‑miRNA.",
+  "case_id": "49",
+  "context": [
+    "ADAR1 Forms a Complex with Dicer to Promote MicroRNA Processing and RNA-Induced Gene Silencing Adenosine deaminases acting on RNA (ADARs) are involved in RNA editing that converts adenosine residues to inosine specifically in double-stranded RNAs. In this study, we investigated the interaction of the RNA editing mechanism with the RNA interference (RNAi) machinery and found that ADAR1 forms a complex with Dicer through direct protein-protein interaction. Most importantly, ADAR1 increases the maximum rate (Vmax) of pre-microRNA (miRNA) cleavage by Dicer and facilitates loading of miRNA onto RNA-induced silencing complexes, identifying a new role of ADAR1 in miRNA processing and RNAi mechanisms. ADAR1 differentiates its functions in RNA editing and RNAi by the formation of either ADAR1/ADAR1 homodimer or Dicer/ADAR1 heterodimer complexes, respectively. As expected, the expression of miRNAs is globally inhibited in ADAR1(-/-) mouse embryos, which, in turn, alters the expression of their target genes and might contribute to their embryonic lethal phenotype.",
+    "Phosphate and R2D2 restrict the substrate specificity of Dicer-2, an ATP-driven ribonuclease. Drosophila Dicer-2 generates small interfering RNAs (siRNAs) from long double-stranded RNA (dsRNA), whereas Dicer-1 produces microRNAs (miRNAs) from pre-miRNA. What makes the two Dicers specific for their biological substrates? We find that purified Dicer-2 can efficiently cleave pre-miRNA, but that inorganic phosphate and the Dicer-2 partner protein R2D2 inhibit pre-miRNA cleavage. Dicer-2 contains C-terminal RNase III domains that mediate RNA cleavage and an N-terminal helicase motif, whose function is unclear. We show that Dicer-2 is a dsRNA-stimulated ATPase that hydrolyzes ATP to ADP; ATP hydrolysis is required for Dicer-2 to process long dsRNA, but not pre-miRNA. Wild-type Dicer-2, but not a mutant defective in ATP hydrolysis, can generate siRNAs faster than it can dissociate from a long dsRNA substrate. We propose that the Dicer-2 helicase domain uses ATP to generate many siRNAs from a single molecule of dsRNA before dissociating from its substrate.",
+    "Molecular mechanisms that funnel RNA precursors into endogenous small-interfering RNA and microRNA biogenesis pathways in Drosophila. In Drosophila, three types of endogenous small RNAs-microRNAs (miRNAs), PIWI-interacting RNAs (piRNAs), and endogenous small-interfering RNAs (endo-siRNAs or esiRNAs)-function as triggers in RNA silencing. Although piRNAs are produced independently of Dicer, miRNA and esiRNA biogenesis pathways require Dicer1 and Dicer2, respectively. Recent studies have shown that among the four isoforms of Loquacious (Loqs), Loqs-PB and Loqs-PD are involved in miRNA and esiRNA processing pathways, respectively. However, how these Loqs isoforms function in their respective small RNA biogenesis pathways remains elusive. Here, we show that Loqs-PD associates specifically with Dicer2 through its C-terminal domain. The Dicer2-Loqs-PD complex contains R2D2, another known Dicer2 partner, and excises both exogenous siRNAs and esiRNAs from their corresponding precursors in vitro. However, Loqs-PD, but not R2D2, enhanced Dicer2 activity. The Dicer2-Loqs-PD complex processes esiRNA precursor hairpins with long stems, which results in the production of AGO2-associated small RNAs. Interestingly, however, small RNAs derived from terminal hairpins of esiRNA precursors are loaded onto AGO1; thus, they are classified as a new subset of miRNAs. These results suggest that the precursor RNA structure determines the biogenesis mechanism of esiRNAs and miRNAs, thereby implicating hairpin structures with long stems as intermediates in the evolution of Drosophila miRNA.",
+    "Dual Regulation of miRNA Biogenesis Generates Target Specificity in Neurotrophin-Induced Protein Synthesis Control of translation is a fundamental source of regulation in gene expression. The induction of protein synthesis by brain-derived neurotrophic factor (BDNF) critically contributes to enduring modifications of synaptic function, but how BDNF selectively affects only a minority of expressed mRNAs is poorly understood. We report that BDNF rapidly elevates Dicer, increasing mature miRNA levels and inducing RNA processing bodies in neurons. BDNF also rapidly induces Lin28, causing selective loss of Lin28-regulated miRNAs and a corresponding upregulation in translation of their target mRNAs. Binding sites for Lin28-regulated miRNAs are necessary and sufficient to confer BDNF responsiveness to a transcript. Lin28 deficiency, or expression of a Lin28-resistant Let-7 precursor miRNA, inhibits BDNF translation specificity and BDNF-dependent dendrite arborization. Our data establish that specificity in BDNF-regulated translation depends upon a two-part posttranscriptional control of miRNA biogenesis that generally enhances mRNA repression in association with GW182 while selectively derepressing and increasing translation of specific mRNAs.",
+    "Genetic and Functional Diversification of Small RNA Pathways in Plants Multicellular eukaryotes produce small RNA molecules (approximately 21–24 nucleotides) of two general types, microRNA (miRNA) and short interfering RNA (siRNA). They collectively function as sequence-specific guides to silence or regulate genes, transposons, and viruses and to modify chromatin and genome structure. Formation or activity of small RNAs requires factors belonging to gene families that encode DICER (or DICER-LIKE [DCL]) and ARGONAUTE proteins and, in the case of some siRNAs, RNA-dependent RNA polymerase (RDR) proteins. Unlike many animals, plants encode multiple DCL and RDR proteins. Using a series of insertion mutants of Arabidopsis thaliana, unique functions for three DCL proteins in miRNA (DCL1), endogenous siRNA (DCL3), and viral siRNA (DCL2) biogenesis were identified. One RDR protein (RDR2) was required for all endogenous siRNAs analyzed. The loss of endogenous siRNA in dcl3 and rdr2 mutants was associated with loss of heterochromatic marks and increased transcript accumulation at some loci. Defects in siRNA-generation activity in response to turnip crinkle virus in dcl2 mutant plants correlated with increased virus susceptibility. We conclude that proliferation and diversification of DCL and RDR genes during evolution of plants contributed to specialization of small RNA-directed pathways for development, chromatin structure, and defense."
+  ],
+  "context_answerable": true,
+  "context_doc_ids": [
+    "5953485",
+    "5702790",
+    "23913146",
+    "15590539",
+    "1333643"
+  ],
+  "context_precision": 0.2,
+  "context_recall": 1.0,
+  "faithfulness": {
+    "faithfulness": 1.0,
+    "parsed": true,
+    "supported_claims": 3,
+    "total_claims": 3,
+    "unsupported": []
+  },
+  "finish_reason": "stop",
+  "generator_model": "openai/gpt-oss-20b",
+  "judge_model": "qwen/qwen3.8-27b",
+  "key_fingerprint": "sha256:b51c5c61a921d841",
+  "latency_ms": 763.1,
+  "model_id": "openai/gpt-oss-20b+qwen/qwen3.8-27b",
+  "question": "ADAR1 binds to Dicer to cleave pre-miRNA.",
+  "relevancy": {
+    "parsed": true,
+    "reason": "The response explicitly supports the claim by citing evidence that ADAR1 binds to Dicer and facilitates pre-miRNA cleavage.",
+    "relevancy": 1.0
+  },
+  "relevant_doc_ids": [
+    "5953485"
+  ],
+  "written_at": 1798724903.5685482
+}

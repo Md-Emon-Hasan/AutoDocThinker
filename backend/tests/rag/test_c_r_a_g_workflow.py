@@ -1,6 +1,7 @@
 """Consolidated tests for RAG module: citations, formatting, history, modes,
 state, service, process_query, finalize, and all four workflow packages."""
 
+from app.core.config import get_config
 from app.workflows.crag import (
     build_crag,
     crag_answer,
@@ -26,9 +27,14 @@ class TestCRAGWorkflow:
         assert "confidence" in crag_evaluate(retrieved)
 
     def test_web_search(self, rag_state, seeded_container):
+        """After a fallback the query must no longer read as low
+        confidence, or it could be routed round the fallback again.
+        Compared against the configured threshold rather than a literal,
+        so retuning the threshold cannot leave this silently wrong."""
         box = seeded_container
         evaluated = crag_evaluate(crag_retrieve(rag_state, box["retrieval"]))
-        assert crag_web_search(evaluated, box["rag"].wiki)["confidence"] >= 0.6
+        searched = crag_web_search(evaluated, box["rag"].wiki)
+        assert not needs_web_search(searched)
 
     def test_answer(self, rag_state, seeded_container):
         box = seeded_container
@@ -46,7 +52,9 @@ class TestCRAGWorkflow:
         )["answer"]
 
     def test_edges(self):
-        assert needs_web_search({"confidence": 0.3})
+        threshold = get_config().crag_high_confidence
+        assert needs_web_search({"confidence": threshold - 0.01})
+        assert not needs_web_search({"confidence": threshold})
         assert not needs_web_search({"confidence": 0.8})
 
 

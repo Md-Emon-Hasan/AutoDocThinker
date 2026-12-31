@@ -1,0 +1,60 @@
+{
+  "answer": "SUPPORT – The survey of 32,441 archived appendix samples found 16 positives, giving an overall prevalence of 493 per million population, which is essentially 1 in 2,000 (≈0.05%) [1].",
+  "case_id": "5",
+  "context": [
+    "Prevalent abnormal prion protein in human appendixes after bovine spongiform encephalopathy epizootic: large scale survey OBJECTIVES To carry out a further survey of archived appendix samples to understand better the differences between existing estimates of the prevalence of subclinical infection with prions after the bovine spongiform encephalopathy epizootic and to see whether a broader birth cohort was affected, and to understand better the implications for the management of blood and blood products and for the handling of surgical instruments. DESIGN Irreversibly unlinked and anonymised large scale survey of archived appendix samples. SETTING Archived appendix samples from the pathology departments of 41 UK hospitals participating in the earlier survey, and additional hospitals in regions with lower levels of participation in that survey. SAMPLE 32,441 archived appendix samples fixed in formalin and embedded in paraffin and tested for the presence of abnormal prion protein (PrP). RESULTS Of the 32,441 appendix samples 16 were positive for abnormal PrP, indicating an overall prevalence of 493 per million population (95% confidence interval 282 to 801 per million). The prevalence in those born in 1941-60 (733 per million, 269 to 1596 per million) did not differ significantly from those born between 1961 and 1985 (412 per million, 198 to 758 per million) and was similar in both sexes and across the three broad geographical areas sampled. Genetic testing of the positive specimens for the genotype at PRNP codon 129 revealed a high proportion that were valine homozygous compared with the frequency in the normal population, and in stark contrast with confirmed clinical cases of vCJD, all of which were methionine homozygous at PRNP codon 129. CONCLUSIONS This study corroborates previous studies and suggests a high prevalence of infection with abnormal PrP, indicating vCJD carrier status in the population compared with the 177 vCJD cases to date. These findings have important implications for the management of blood and blood products and for the handling of surgical instruments.",
+    "he screening studies. The cumulative incidence over 45 months for women who had positive HPV testing and/or abnormal Pap smear results was 4.54%. Women with negative results in both screening tests had a cumulative risk of 0.16% for the same period. At 10 years the cumulative risk incidence for these two groups was 6.83% and 0.79%, respectively, yielding a negative predictive value of 99.1% for combined testing.",
+    "Research Letters We report a case of preclinical variant Creutzfeldt-Jakob disease (vCJD) in a patient who died from a non-neurological disorder 5 years after receiving a blood transfusion from a donor who subsequently developed vCJD. Protease-resistant prion protein (PrP(res)) was detected by western blot, paraffin-embedded tissue blot, and immunohistochemistry in the spleen, but not in the brain. Immunohistochemistry for prion protein was also positive in a cervical lymph node. The patient was a heterozygote at codon 129 of PRNP, suggesting that susceptibility to vCJD infection is not confined to the methionine homozygous PRNP genotype. These findings have major implications for future estimates and surveillance of vCJD in the UK.",
+    "Patterns of chlamydia testing in different settings and implications for wider STI diagnosis and care: a probability sample survey of the British population BACKGROUND Following widespread rollout of chlamydia testing to non-specialist and community settings in the UK, many individuals receive a chlamydia test without being offered comprehensive STI and HIV testing. We assess sexual behaviour among testers in different settings with a view to understanding their need for other STI diagnostic services. METHODS A probability sample survey of the British population undertaken 2010-2012 (the third National Survey of Sexual Attitudes and Lifestyles). We analysed weighted data on chlamydia testing (past year), including location of most recent test, and diagnoses (past 5 years) from individuals aged 16-44 years reporting at least one sexual partner in the past year (4992 women, 3406 men). RESULTS Of the 26.8% (95% CI 25.4% to 28.2%) of women and 16.7% (15.5% to 18.1%) of men reporting a chlamydia test in the past year, 28.4% of women and 41.2% of men had tested in genitourinary medicine (GUM), 41.1% and 20.7% of women and men respectively tested in general practice (GP) and the remainder tested in other non-GUM settings. Women tested outside GUM were more likely to be older, in a relationship and to live in rural areas. Individuals tested outside GUM reported fewer risk behaviours; nevertheless, 11.0% (8.6% to 14.1%) of women and 6.8% (3.9% to 11.6%) of men tested in GP and 13.2% (10.2% to 16.8%) and 9.6% (6.5% to 13.8%) of women and men tested in other non-GUM settings reported 'unsafe sex', defined as two or more partners and no condom use with any partner in the past year. Individuals treated for chlamydia outside GUM in the past 5 years were less likely to report an HIV test in that time frame (women: 54.5% (42.7% to 65.7%) vs 74.1% (65.9% to 80.9%) in GUM; men: 23.9% (12.7% to 40.5%) vs 65.8% (56.2% to 74.3%)). CONCLUSIONS Most chlamydia testing occurred in non-GUM settings, among populations reporting fewer risk behaviours. However, there is a need to provide pathways to comprehensive STI care to the sizeable minority at higher risk.",
+    "low-risk period. However, in younger women, HPV screening leads to over-diagnosis of regressive CIN2. FUNDING European Union, Italian Ministry of Health, Regional Health Administrations of Piemonte, Tuscany, Veneto and Emilia-Romagna, and Public Health Agency of Lazio."
+  ],
+  "context_answerable": true,
+  "context_doc_ids": [
+    "13734012",
+    "76415938",
+    "18617259",
+    "3413083",
+    "27873158"
+  ],
+  "context_precision": 0.2,
+  "context_precision_ceiling": 0.2,
+  "context_recall": 1.0,
+  "faithfulness": {
+    "faithfulness": 0.75,
+    "parsed": true,
+    "supported_claims": 3,
+    "total_claims": 4,
+    "unsupported": [
+      "which is essentially 1 in 2,000 (≈0.05%)"
+    ]
+  },
+  "finish_reason": "stop",
+  "generation_usage": {
+    "completion_time": 0.210000913,
+    "completion_tokens": 195,
+    "completion_tokens_details": {
+      "reasoning_tokens": 138
+    },
+    "prompt_time": 0.099528033,
+    "prompt_tokens": 1523,
+    "queue_time": 0.285014705,
+    "total_time": 0.309528946,
+    "total_tokens": 1718
+  },
+  "generator_model": "openai/gpt-oss-20b",
+  "judge_model": "qwen/qwen3.8-27b",
+  "key_fingerprint": "sha256:b51c5c61a921d841",
+  "latency_ms": 755.8,
+  "model_id": "openai/gpt-oss-20b+qwen/qwen3.8-27b",
+  "question": "1/2000 in UK have abnormal PrP positivity.",
+  "relevancy": {
+    "parsed": true,
+    "reason": "The response explicitly supports the claim by citing specific data that aligns with the 1/2000 prevalence figure.",
+    "relevancy": 1.0
+  },
+  "relevant_doc_ids": [
+    "13734012"
+  ],
+  "wait_ms": 0.0,
+  "written_at": 1798726750.6495123
+}

@@ -1,0 +1,16 @@
+{
+  "case_id": "__probe__5__contradicts_context",
+  "expected": "low",
+  "faithfulness": 0.0,
+  "key_fingerprint": "sha256:b51c5c61a921d841",
+  "model_id": "qwen/qwen3.8-27b",
+  "parsed": true,
+  "probe": "contradicts_context",
+  "supported_claims": 0,
+  "total_claims": 2,
+  "unsupported": [
+    "There is no evidence for this",
+    "the effect was never observed in any study"
+  ],
+  "written_at": 1798725026.4632735
+}

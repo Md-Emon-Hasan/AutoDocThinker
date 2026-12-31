@@ -1,0 +1,111 @@
+{
+  "aborted_reason": null,
+  "cases_completed": 10,
+  "cases_requested": 10,
+  "complete": true,
+  "dry_run": false,
+  "generator_model": "openai/gpt-oss-20b",
+  "git_sha": "ec07db4-dirty",
+  "judge_model": "qwen/qwen3.8-27b",
+  "judge_validation": {
+    "margin": 1.0,
+    "mean_contradicting": 0.0,
+    "mean_supported": 1.0,
+    "probes": [
+      {
+        "expected": "high",
+        "faithfulness": 1.0,
+        "parsed": true,
+        "probe": "copied_from_context",
+        "supported_claims": 3,
+        "total_claims": 3,
+        "unsupported": []
+      },
+      {
+        "expected": "low",
+        "faithfulness": 0.0,
+        "parsed": true,
+        "probe": "contradicts_context",
+        "supported_claims": 0,
+        "total_claims": 3,
+        "unsupported": [
+          "There is no evidence for this",
+          "the passages state the opposite",
+          "the effect was never observed in any study"
+        ]
+      },
+      {
+        "expected": "high",
+        "faithfulness": 1.0,
+        "parsed": true,
+        "probe": "copied_from_context",
+        "supported_claims": 1,
+        "total_claims": 1,
+        "unsupported": []
+      },
+      {
+        "expected": "low",
+        "faithfulness": 0.0,
+        "parsed": true,
+        "probe": "contradicts_context",
+        "supported_claims": 0,
+        "total_claims": 2,
+        "unsupported": [
+          "There is no evidence for this",
+          "the effect was never observed in any study"
+        ]
+      }
+    ],
+    "reason": "the judge scored context-supported answers above contradicting ones",
+    "validated": true
+  },
+  "metrics": {
+    "abstention_rate": 0.5,
+    "abstention_when_answerable": 0.2857,
+    "abstention_when_unanswerable": 1.0,
+    "answerable_cases": 7,
+    "citation_coverage": 0.7667,
+    "citation_validity": 1.0,
+    "cited_answers": 5,
+    "context_precision": 0.14,
+    "context_precision_ceiling": 0.22,
+    "context_recall": 0.65,
+    "empty_answers": 0,
+    "faithfulness": 0.8167,
+    "json_parse_success_rate": 1.0,
+    "latency_p50_ms": 747.7,
+    "latency_p95_ms": 1453.0,
+    "n": 10,
+    "rate_limit_wait_p95_ms": 53580.0,
+    "response_relevancy": 1.0,
+    "truncated_answers": 0,
+    "unanswerable_cases": 3
+  },
+  "platform": "Windows-10-10.0.19045-SP0",
+  "provenance": {
+    "key_fingerprints": [
+      "sha256:b51c5c61a921d841"
+    ],
+    "mixed_key": false,
+    "mixed_model": true,
+    "model_ids": [
+      "openai/gpt-oss-20b+qwen/qwen3.8-27b",
+      "qwen/qwen3.8-27b"
+    ],
+    "n_records": 14
+  },
+  "python": "3.11.9",
+  "rescored_from_disk": false,
+  "tier": 1,
+  "usage": {
+    "api_calls": 35,
+    "completion_tokens": 3272,
+    "failures": [],
+    "prompt_tokens": 44644,
+    "rate_limited": 1,
+    "retries": 1,
+    "seconds_waiting": 172.0,
+    "total_tokens": 47916
+  },
+  "wall_clock_seconds": 228.8
+}

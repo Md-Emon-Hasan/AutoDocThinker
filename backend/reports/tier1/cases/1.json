@@ -1,0 +1,58 @@
+{
+  "answer": "I don't know based on the provided context.",
+  "case_id": "1",
+  "context": [
+    "Periosteal bone formation--a neglected determinant of bone strength. Life forms that have low body mass can hunt for food on the undersurface of branches or along shear cliff faces quite unperturbed by gravity. For larger animals, the hunt for dinner and the struggle to avoid becoming someone else's meal require rapid movement against gravity. This need is met by the lever function of long bones, three-dimensional masterpieces of biomechanical engineering that, by their material composition and structural design, achieve the contradictory properties of stiffness and flexibility, strength and lightness.1 Material stiffness results from the encrusting of the triple-helical structure of collagen type I with hydroxyapatite crystals, which confers . . .",
+    "Cerebral organoids model human brain development and microcephaly The complexity of the human brain has made it difficult to study many brain disorders in model organisms, highlighting the need for an in vitro model of human brain development. Here we have developed a human pluripotent stem cell-derived three-dimensional organoid culture system, termed cerebral organoids, that develop various discrete, although interdependent, brain regions. These include a cerebral cortex containing progenitor populations that organize and produce mature cortical neuron subtypes. Furthermore, cerebral organoids are shown to recapitulate features of human cortical development, namely characteristic progenitor zone organization with abundant outer radial glial stem cells. Finally, we use RNA interference and patient-specific induced pluripotent stem cells to model microcephaly, a disorder that has been difficult to recapitulate in mice. We demonstrate premature neuronal differentiation in patient organoids, a defect that could help to explain the disease phenotype. Together, these data show that three-dimensional organoids can recapitulate development and disease even in this most complex human tissue.",
+    "Three-Dimensional Modeling and Quantitative Analysis of Gap Junction Distributions in Cardiac Tissue Gap junctions play a fundamental role in intercellular communication in cardiac tissue. Various types of heart disease including hypertrophy and ischemia are associated with alterations of the spatial arrangement of gap junctions. Previous studies applied two-dimensional optical and electron-microscopy to visualize gap junction arrangements. In normal cardiomyocytes, gap junctions were primarily found at cell ends, but can be found also in more central regions. In this study, we extended these approaches toward three-dimensional reconstruction of gap junction distributions based on high-resolution scanning confocal microscopy and image processing. We developed methods for quantitative characterization of gap junction distributions based on analysis of intensity profiles along the principal axes of myocytes. The analyses characterized gap junction polarization at cell ends and higher-order statistical image moments of intensity profiles. The methodology was tested in rat ventricular myocardium. Our analysis yielded novel quantitative data on gap junction distributions. In particular, the analysis demonstrated that the distributions exhibit significant variability with respect to polarization, skewness, and kurtosis. We suggest that this methodology provides a quantitative alternative to current approaches based on visual inspection, with applications in particular in characterization of engineered and diseased myocardium. Furthermore, we propose that these data provide improved input for computational modeling of cardiac conduction.",
+    "A graphene-based platform for induced pluripotent stem cells culture and differentiation. Induced pluripotent stem cells (iPSCs) hold great promise as a cell source for regenerative medicine yet its culture, maintenance of pluripotency and induction of differentiation remain challenging. Conversely, graphene (G) and graphene oxide (GO) have captured tremendous interests in the fields of materials science, physics, chemistry and nanotechnology. Here we report on that G and GO can support the mouse iPSCs culture and allow for spontaneous differentiation. Intriguingly, G and GO surfaces led to distinct cell proliferation and differentiation characteristics. In comparison with the glass surface, iPSCs cultured on the G surface exhibited similar degrees of cell adhesion and proliferation while iPSCs on the GO surface adhered and proliferated at a faster rate. Moreover, G favorably maintained the iPSCs in the undifferentiated state while GO expedited the differentiation. The iPSCs cultured on both G and GO surfaces spontaneously differentiated into ectodermal and mesodermal lineages without significant disparity, but G suppressed the iPSCs differentiation towards the endodermal lineage whereas GO augmented the endodermal differentiation. These data collectively demonstrated that the different surface properties of G and GO governed the iPSCs behavior and implicate the potentials of graphene-based materials as a platform for iPSCs culture and diverse applications.",
+    "Three-dimensional superresolution colocalization of intracellular protein superstructures and the cell surface in live Caulobacter crescentus. Recently, single-molecule imaging and photocontrol have enabled superresolution optical microscopy of cellular structures beyond Abbe's diffraction limit, extending the frontier of noninvasive imaging of structures within living cells. However, live-cell superresolution imaging has been challenged by the need to image three-dimensional (3D) structures relative to their biological context, such as the cellular membrane. We have developed a technique, termed superresolution by power-dependent active intermittency and points accumulation for imaging in nanoscale topography (SPRAIPAINT) that combines imaging of intracellular enhanced YFP (eYFP) fusions (SPRAI) with stochastic localization of the cell surface (PAINT) to image two different fluorophores sequentially with only one laser. Simple light-induced blinking of eYFP and collisional flux onto the cell surface by Nile red are used to achieve single-molecule localizations, without any antibody labeling, cell membrane permeabilization, or thiol-oxygen scavenger systems required. Here we demonstrate live-cell 3D superresolution imaging of Crescentin-eYFP, a cytoskeletal fluorescent protein fusion, colocalized with the surface of the bacterium Caulobacter crescentus using a double-helix point spread function microscope. Three-dimensional colocalization of intracellular protein structures and the cell surface with superresolution optical microscopy opens the door for the analysis of protein interactions in living cells with excellent precision (20-40 nm in 3D) over a large field of view (12 12 μm)."
+  ],
+  "context_answerable": false,
+  "context_doc_ids": [
+    "40212412",
+    "803312",
+    "25404036",
+    "21456232",
+    "6863070"
+  ],
+  "context_precision": 0.0,
+  "context_precision_ceiling": 0.2,
+  "context_recall": 0.0,
+  "faithfulness": {
+    "faithfulness": null,
+    "parsed": true,
+    "supported_claims": 0,
+    "total_claims": 0,
+    "unsupported": []
+  },
+  "finish_reason": "stop",
+  "generation_usage": {
+    "completion_time": 0.106978215,
+    "completion_tokens": 104,
+    "completion_tokens_details": {
+      "reasoning_tokens": 86
+    },
+    "prompt_time": 0.076483112,
+    "prompt_tokens": 1428,
+    "queue_time": 0.276373577,
+    "total_time": 0.183461327,
+    "total_tokens": 1532
+  },
+  "generator_model": "openai/gpt-oss-20b",
+  "judge_model": "qwen/qwen3.8-27b",
+  "key_fingerprint": "sha256:b51c5c61a921d841",
+  "latency_ms": 731.9,
+  "model_id": "openai/gpt-oss-20b+qwen/qwen3.8-27b",
+  "question": "0-dimensional biomaterials show inductive properties.",
+  "relevancy": {
+    "parsed": true,
+    "reason": "The response explicitly states that the evidence does not address the claim, which is defined as a valid position scoring 1.0.",
+    "relevancy": 1.0
+  },
+  "relevant_doc_ids": [
+    "31715818"
+  ],
+  "wait_ms": 0.0,
+  "written_at": 1798726873.3271937
+}

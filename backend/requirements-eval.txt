@@ -1,0 +1,28 @@
+# Evaluation-harness dependencies -- deliberately separate from
+# requirements.txt so that installing the eval tooling can never
+# downgrade a pin the application itself depends on.
+#
+#   python -m venv .venv-eval
+#   .venv-eval/Scripts/activate      # Windows
+#   pip install -r requirements.txt -r requirements-eval.txt
+#
+# Tier 0 (retrieval ablation: Recall@k, nDCG@k, MRR, MAP, latency)
+# needs NOTHING here. It runs on the standard library plus the
+# application's own dependencies, issues zero API calls, and is the
+# reason the suite can run in CI for free.
+#
+# certifi is listed explicitly because the BEIR download verifies TLS
+# against its CA bundle: a stock Windows Python cannot build a chain
+# from the OS certificate store, and the alternative -- disabling
+# verification -- would make the benchmark corpus substitutable by
+# anyone on the network path.
+certifi>=2024.2.2
+
+# ---------------------------------------------------------------------
+# Tier 1 / Tier 2 (LLM-judged generation quality, safety, agentic).
+# Commented out until those tiers are wired up, so that a Tier 0 install
+# stays small and a free run cannot accidentally pull in a paid one.
+# ---------------------------------------------------------------------
+# ragas>=0.2.0
+# deepeval>=4.3.0
+# datasets>=2.19.0

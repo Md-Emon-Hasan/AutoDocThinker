@@ -161,3 +161,9 @@ Thumbs.db
 *.tmp
 *.temp
 *.bak
+
+# Evaluation harness: downloaded benchmark corpora and per-config indexes
+# (regenerable, large). Reports and run files under backend/reports/ are
+# committed on purpose -- they are the evidence behind the published numbers.
+**/data/beir/
+**/data/eval_indexes/

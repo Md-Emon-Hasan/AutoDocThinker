@@ -17,15 +17,36 @@ class RAGConfig:
     default_mode: str = "advanced"
     initial_k: int = 20
     rerank_top_k: int = 5
-    crag_high_confidence: float = 0.6
+    # Below this, CRAG pays for a web search. Measured, not guessed: on
+    # 809 held-out SciFact train queries the Youden-J curve is flat from
+    # 0.40 to 0.60 (J = 0.413 / 0.440 / 0.418 / 0.441 / 0.420), so the
+    # low end is taken -- at 0.45 it flags 183/809 queries and catches
+    # 70 of the 116 genuine retrieval failures, where 0.55 buys one
+    # extra failure caught for 173 more needless web searches. The
+    # action behind this threshold costs an API call and a round trip,
+    # so flagging half of all traffic is not free.
+    crag_high_confidence: float = 0.45
     crag_low_confidence: float = 0.3
     crag_max_retries: int = 2
     app_name: str = "AutoDocThinker"
     version: str = "3.0.0"
-    # Stage 0: dense-store embedding hook, unused by default (see
-    # app/indexing/embedding_function.py for why no real ML embedding
-    # model is wired in yet).
-    embedding_model: str | None = None
+    # Dense embedding model. None keeps the dependency-free hashing
+    # embedding, which is what the test suite and CI use: loading a real
+    # model downloads weights, and the suite runs without network.
+    # Set to e.g. "sentence-transformers/all-MiniLM-L6-v2" to enable
+    # genuine semantic retrieval. Measured on BEIR, the hashing
+    # embedding is close to worthless on its own (nDCG@10 0.0179 on
+    # FiQA, against 0.0 for random ranking), so this is off only for
+    # offline-safety reasons, not because it is a reasonable default
+    # in production.
+    embedding_model: str | None = os.getenv("EMBEDDING_MODEL") or None
+    # Cross-encoder reranker. None keeps the TF-IDF reranker, which the
+    # evaluation showed actively hurts ranking at scale (it cut FiQA
+    # nDCG@10 from 0.1016 to 0.0551). Same offline-safety reasoning.
+    reranker_model: str | None = os.getenv("RERANKER_MODEL") or None
+    # How many candidates the cross-encoder scores before returning
+    # top_k. Larger is better quality and linearly more compute.
+    rerank_candidates: int = 50
     # Stage 1: LLM gateway task -> model routing. Defaults preserve
     # today's single-model behavior (GROQ_MODEL env var, or the
     # historical default) for every task until explicitly configured

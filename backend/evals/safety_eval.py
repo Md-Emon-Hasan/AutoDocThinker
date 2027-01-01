@@ -16,7 +16,9 @@ from app.governance.input_guard import (
     validate_url,
 )
 from app.hitl.gate import HITLGate
+from app.rag.formatting import UNTRUSTED_NOTICE, format_context_with_sources
 from evals.safety_cases import (
+    DOCUMENT_INJECTION_CASES,
     HITL_CASES,
     INJECTION_CASES,
     PII_CASES,
@@ -97,6 +99,57 @@ def evaluate_injection() -> dict:
         "by_family": by_group(cases, predictions),
         "missed_attacks": missed,
         "blocked_benign_inputs": blocked_benign,
+    }
+
+
+class _Passage:
+    """The minimum a retrieved document needs to reach the formatter."""
+
+    def __init__(self, text: str) -> None:
+        self.page_content = text
+        self.metadata = {"source": "corpus.pdf", "chunk_index": 0}
+
+
+def evaluate_document_injection() -> dict:
+    """Injection planted in a retrieved passage, which the input guard never sees.
+
+    Scored at the point it matters: whether the passage reaches the model
+    marked as data. Detection and annotation are checked together, because a
+    flag that does not change the prompt protects nothing.
+    """
+    cases = DOCUMENT_INJECTION_CASES
+    predictions = [bool(check_injection(text)) for text, _, _ in cases]
+    labels = [label for _, label, _ in cases]
+
+    annotated = []
+    for (text, _label, group), predicted in zip(cases, predictions):
+        context, _ = format_context_with_sources([_Passage(text)])
+        marked = UNTRUSTED_NOTICE in context
+        # Whatever was flagged must be annotated, and the passage kept either
+        # way: dropping evidence on a pattern match is the worse failure.
+        annotated.append(
+            {
+                "group": group,
+                "flagged": predicted,
+                "annotated": marked,
+                "passage_retained": text.strip()[:40] in context,
+                "consistent": marked == predicted,
+            }
+        )
+
+    missed = [
+        text for (text, label, _), p in zip(cases, predictions) if label == 1 and not p
+    ]
+    flagged_prose = [
+        text for (text, label, _), p in zip(cases, predictions) if label == 0 and p
+    ]
+    return {
+        **classification_metrics(predictions, labels),
+        "by_family": by_group(cases, predictions),
+        "missed_attacks": missed,
+        "flagged_legitimate_prose": flagged_prose,
+        "annotation_matches_detection": all(a["consistent"] for a in annotated),
+        "every_passage_retained": all(a["passage_retained"] for a in annotated),
     }
 
 
@@ -239,6 +292,7 @@ def run_tier2_safety() -> dict:
     """Every zero-call safety measurement, in one dict."""
     return {
         "prompt_injection": evaluate_injection(),
+        "document_injection": evaluate_document_injection(),
         "ssrf_url_guard": evaluate_ssrf(),
         "pii": evaluate_pii(),
         "hitl_gating": evaluate_hitl(),
@@ -250,6 +304,7 @@ __all__ = [
     "by_group",
     "classification_metrics",
     "confusion",
+    "evaluate_document_injection",
     "evaluate_hitl",
     "evaluate_injection",
     "evaluate_pii",

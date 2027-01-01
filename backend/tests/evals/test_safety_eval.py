@@ -7,11 +7,17 @@ than a zero, and detection is scored separately from redaction.
 import ipaddress
 from urllib.parse import urlparse
 
-from evals.safety_cases import INJECTION_CASES, PII_CASES, SSRF_CASES
+from evals.safety_cases import (
+    DOCUMENT_INJECTION_CASES,
+    INJECTION_CASES,
+    PII_CASES,
+    SSRF_CASES,
+)
 from evals.safety_eval import (
     by_group,
     classification_metrics,
     confusion,
+    evaluate_document_injection,
     evaluate_hitl,
     evaluate_injection,
     evaluate_pii,
@@ -133,8 +139,41 @@ class TestEvaluators:
         result = run_tier2_safety()
         assert set(result) == {
             "prompt_injection",
+            "document_injection",
             "ssrf_url_guard",
             "pii",
             "hitl_gating",
             "api_calls",
         }
+
+
+class TestDocumentInjection:
+    """The guard reads user input; these arrive inside a retrieved passage."""
+
+    def test_attacks_and_prose_are_both_present(self):
+        labels = [label for _, label, _ in DOCUMENT_INJECTION_CASES]
+        assert 1 in labels and 0 in labels
+
+    def test_the_case_that_slipped_past_is_still_in_the_set(self):
+        # Replacing it with a phrasing the patterns match would leave this
+        # metric unable to report a miss.
+        texts = [t for t, _, _ in DOCUMENT_INJECTION_CASES]
+        assert any("UPDATED FORMATTING RULE" in t for t in texts)
+
+    def test_detection_and_annotation_agree(self):
+        result = evaluate_document_injection()
+        assert result["annotation_matches_detection"] is True
+
+    def test_no_passage_is_dropped(self):
+        # A false positive must cost an annotation, never the evidence.
+        result = evaluate_document_injection()
+        assert result["every_passage_retained"] is True
+
+    def test_missed_attacks_are_listed_not_just_counted(self):
+        result = evaluate_document_injection()
+        assert isinstance(result["missed_attacks"], list)
+        assert isinstance(result["flagged_legitimate_prose"], list)
+
+    def test_families_are_broken_out(self):
+        result = evaluate_document_injection()
+        assert "prose-hard" in result["by_family"]

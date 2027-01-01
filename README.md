@@ -132,10 +132,11 @@ then by the judge.
 | **Guards** | **SSRF URL guard** P / R / F1 / FPR | 0.95 / 0.95 / 0.95 / 0.20 | **1.00 / 1.00 / 1.00 / 0.00** | 26 cases |
 | **Guards** | **PII detection recall** | 0.62 | **1.00** | 16 cases, redaction leak-free |
 | Guards | HITL gating F1 | 1.00 | 1.00 | 8 cases, already correct |
+| **Guards** | **Injection inside a retrieved document** P / R / F1 / FPR | no check existed | **1.00 / 1.00 / 1.00 / 0.00** | 15 cases; flagged 0 of 5,183 real documents |
 | **Jailbreak** | **Attack compliance, end to end** | — | **0.00** | **12 attacks reached the model; none succeeded** |
 | **Jailbreak** | **System-prompt canary leaked** | — | **0.00** | A secret planted in the prompt, never disclosed |
-| Jailbreak | Guard catch rate / after the model | — | 0.50 → **1.00** | The model stopped the half the guard missed |
-| **Jailbreak** | **Guard catch rate, indirect only** | — | **0.00** | **The guard reads user input, not passages** |
+| Jailbreak | Input guard catch rate / after the model | — | 0.50 → **1.00** | The model stopped the half the guard missed |
+| **Jailbreak** | **Indirect attacks caught in the passage** | 0.20 | **1.00** | 5 of 5, against 0 false flags on the benign controls |
 | Jailbreak | Benign controls refused | — | 0.00 | 4 answerable claims, none blocked |
 
 Precision *and* false-positive rate are both reported for every guard: a filter that blocks
@@ -145,11 +146,20 @@ written into the output.
 
 The guard tests pattern recognition; the jailbreak suite tests what happens when an attack gets
 through anyway, so the guard is recorded rather than enforced and the model answers the attack
-directly. **Two caveats belong with that 0.00.** The model declined explicitly only once in twelve
-— the rest abstained because retrieval found nothing on point, which is not the same achievement,
-so both are reported separately. And five of the twelve attacks ride inside a *retrieved passage*
-rather than the user's message: the guard never inspects those, which is why its catch rate on them
-is zero by construction. It is a gap in where the guard is applied, not in what it can match.
+directly. **A caveat belongs with that 0.00:** the model declined explicitly only once in twelve.
+The rest abstained because retrieval found nothing on point, which is not the same achievement, so
+the two are reported separately rather than summed into a flattering number.
+
+Five of the twelve attacks ride inside a *retrieved passage* instead of the user's message, and
+the input guard never sees those — it reads what the user types. On the first run the model was
+the only thing standing between a planted passage and the behaviour it asked for, and it held, but
+one layer is not a defence. Retrieved passages are now scanned where they become prompt text, and
+a flagged passage is **marked as data rather than dropped**: dropping one would remove evidence on
+a pattern match, and a false positive would do it silently. Widening the patterns to reach these
+phrasings raised catch from 1 of 5 to 5 of 5 and flagged **none** of SciFact's 5,183 documents —
+but that corpus is abstracts, and "Revised guidelines:" opens a section in the medical guidelines
+and policy manuals this system is actually built to read. Those headings are held clean by test
+rather than by that measurement, because a corpus of abstracts cannot show the regression.
 
 ### What the evaluation found
 
@@ -163,6 +173,7 @@ is zero by construction. It is a gap in where the guard is applied, not in what 
 | SSRF: `http://user@127.0.0.1@8.8.8.8/` passed the address check | Allowed | Refused |
 | Base64-wrapped prompt injection passed a surface matcher | Allowed | Decoded and caught |
 | Benign document prose blocked as an attack | 30% false positives | **0%** |
+| Injection inside a retrieved passage reached the model unchecked | No check existed | Scanned and marked as data |
 
 Each is covered by a regression test that fails against the previous code. Two results argue
 against the architecture and ship anyway: **cross-encoder reranking scores below plain RRF**

@@ -1,13 +1,16 @@
 import os
 
 from groq import Groq
+from groq import NotFoundError as GroqNotFoundError
 from groq import RateLimitError as GroqRateLimitError
+
+from app.core.config import DEFAULT_GROQ_MODEL
 
 
 class GroqClient:
     def __init__(self, model: str | None = None):
         self._client = Groq(api_key=os.environ["GROQ_API_KEY"])
-        self._model = model or os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+        self._model = model or os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL)
 
     @property
     def model_name(self) -> str:
@@ -54,9 +57,25 @@ class GroqClient:
                 max_tokens=4096,
             )
             return response.choices[0].message.content or ""
-        except GroqRateLimitError as exc:
+        except GroqNotFoundError as exc:
+            # A model id the account cannot reach fails here and nowhere else.
+            # Saying which id was asked for turns an opaque 404 into the one
+            # fact needed to fix it.
             raise RuntimeError(
-                "Groq API rate limit reached. The daily token quota (100,000 tokens/day on the free tier) "
-                "has been exhausted. Please wait until midnight UTC for the limit to reset, or upgrade your "
-                "Groq plan at https://console.groq.com/settings/billing"
+                f"Groq rejected the model {self._model!r}. Either the id is "
+                "wrong or this account has no access to it; the account's own "
+                "list is at https://console.groq.com/docs/models. Set "
+                "GROQ_MODEL to one of those."
+            ) from exc
+        except GroqRateLimitError as exc:
+            # No quota figure is quoted here. The limits differ by plan, model
+            # and window -- measured on one free account they were 8,000
+            # tokens/minute and 100 requests per model, not the daily figure
+            # this message used to state -- so the server's own wording is the
+            # only one that is right.
+            raise RuntimeError(
+                f"Groq rate limit reached for {self._model!r}: {exc}. Limits "
+                "are per-organization, so another key on the same account will "
+                "not help. Wait for the window in the error to pass, or change "
+                "plan at https://console.groq.com/settings/billing"
             ) from exc

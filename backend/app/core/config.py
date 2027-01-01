@@ -5,6 +5,11 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parents[2]
 
 
+# One place for the model id, because it was written out five times and a
+# stale copy in any of them is a 404 at request time, not at start-up.
+DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
+
+
 @dataclass(frozen=True)
 class RAGConfig:
     data_dir: Path = field(default_factory=lambda: ROOT_DIR / "data")
@@ -38,18 +43,18 @@ class RAGConfig:
     # otherwise.
     task_model_map: dict[str, str] = field(
         default_factory=lambda: {
-            "answer_generation": os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            "answer_generation": os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL),
             "verification": os.getenv(
                 "GROQ_VERIFICATION_MODEL",
-                os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+                os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL),
             ),
             "memory_extraction": os.getenv(
                 "GROQ_MEMORY_MODEL",
-                os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+                os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL),
             ),
             "deep_planning": os.getenv(
                 "GROQ_PLANNING_MODEL",
-                os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+                os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL),
             ),
         }
     )

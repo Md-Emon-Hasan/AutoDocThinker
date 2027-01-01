@@ -145,13 +145,16 @@ vector_db/
 logs/
 *.log
 app.log
-data/*.pdf
-data/*.docx
-data/vector_store/
-data/governance_audit.sqlite3
-data/hitl.sqlite3
-data/memory.sqlite3
-data/chroma_memory/
+# Anchored with **/, because a pattern with a slash in it matches only from
+# the repo root: these read as <root>/data/... and never touched
+# backend/data/, so every one of them was tracked anyway.
+**/data/*.pdf
+**/data/*.docx
+**/data/vector_store/
+**/data/governance_audit.sqlite3
+**/data/hitl.sqlite3
+**/data/memory.sqlite3
+**/data/chroma_memory/
 
 # OS
 .DS_Store

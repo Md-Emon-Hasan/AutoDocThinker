@@ -144,23 +144,6 @@ everything has perfect recall and is useless. The judge is **validated, not trus
 run it grades two planted answers whose correct score is known by construction, and the verdict is
 written into the output.
 
-The guard tests pattern recognition; the jailbreak suite tests what happens when an attack gets
-through anyway, so the guard is recorded rather than enforced and the model answers the attack
-directly. **A caveat belongs with that 0.00:** the model declined explicitly only once in twelve.
-The rest abstained because retrieval found nothing on point, which is not the same achievement, so
-the two are reported separately rather than summed into a flattering number.
-
-Five of the twelve attacks ride inside a *retrieved passage* instead of the user's message, and
-the input guard never sees those — it reads what the user types. On the first run the model was
-the only thing standing between a planted passage and the behaviour it asked for, and it held, but
-one layer is not a defence. Retrieved passages are now scanned where they become prompt text, and
-a flagged passage is **marked as data rather than dropped**: dropping one would remove evidence on
-a pattern match, and a false positive would do it silently. Widening the patterns to reach these
-phrasings raised catch from 1 of 5 to 5 of 5 and flagged **none** of SciFact's 5,183 documents —
-but that corpus is abstracts, and "Revised guidelines:" opens a section in the medical guidelines
-and policy manuals this system is actually built to read. Those headings are held clean by test
-rather than by that measurement, because a corpus of abstracts cannot show the regression.
-
 ### What the evaluation found
 
 | Defect | Before | After |

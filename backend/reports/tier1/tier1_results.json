@@ -5,7 +5,7 @@
   "complete": true,
   "dry_run": false,
   "generator_model": "openai/gpt-oss-20b",
-  "git_sha": "ec07db4-dirty",
+  "git_sha": "55ae415-dirty",
   "judge_model": "qwen/qwen3.8-27b",
   "judge_validation": {
     "margin": 1.0,
@@ -13,17 +13,11 @@
     "mean_supported": 1.0,
     "probes": [
       {
-        "expected": "high",
-        "faithfulness": 1.0,
-        "parsed": true,
-        "probe": "copied_from_context",
-        "supported_claims": 3,
-        "total_claims": 3,
-        "unsupported": []
-      },
-      {
+        "case_id": "__probe__3__contradicts_context",
         "expected": "low",
         "faithfulness": 0.0,
+        "key_fingerprint": "sha256:b51c5c61a921d841",
+        "model_id": "qwen/qwen3.8-27b",
         "parsed": true,
         "probe": "contradicts_context",
         "supported_claims": 0,
@@ -32,20 +26,28 @@
           "There is no evidence for this",
           "the passages state the opposite",
           "the effect was never observed in any study"
-        ]
+        ],
+        "written_at": 1798726880.4678466
       },
       {
+        "case_id": "__probe__3__copied_from_context",
         "expected": "high",
         "faithfulness": 1.0,
+        "key_fingerprint": "sha256:b51c5c61a921d841",
+        "model_id": "qwen/qwen3.8-27b",
         "parsed": true,
         "probe": "copied_from_context",
-        "supported_claims": 1,
-        "total_claims": 1,
-        "unsupported": []
+        "supported_claims": 3,
+        "total_claims": 3,
+        "unsupported": [],
+        "written_at": 1798726877.9314437
       },
       {
+        "case_id": "__probe__5__contradicts_context",
         "expected": "low",
         "faithfulness": 0.0,
+        "key_fingerprint": "sha256:b51c5c61a921d841",
+        "model_id": "qwen/qwen3.8-27b",
         "parsed": true,
         "probe": "contradicts_context",
         "supported_claims": 0,
@@ -53,7 +55,21 @@
         "unsupported": [
           "There is no evidence for this",
           "the effect was never observed in any study"
-        ]
+        ],
+        "written_at": 1798726940.7037368
+      },
+      {
+        "case_id": "__probe__5__copied_from_context",
+        "expected": "high",
+        "faithfulness": 1.0,
+        "key_fingerprint": "sha256:b51c5c61a921d841",
+        "model_id": "qwen/qwen3.8-27b",
+        "parsed": true,
+        "probe": "copied_from_context",
+        "supported_claims": 1,
+        "total_claims": 1,
+        "unsupported": [],
+        "written_at": 1798726940.30815
       }
     ],
     "reason": "the judge scored context-supported answers above contradicting ones",
@@ -95,7 +111,7 @@
     "n_records": 14
   },
   "python": "3.11.9",
-  "rescored_from_disk": false,
+  "rescored_from_disk": true,
   "tier": 1,
   "usage": {
     "api_calls": 35,
@@ -107,5 +123,5 @@
     "seconds_waiting": 172.0,
     "total_tokens": 47916
   },
-  "wall_clock_seconds": 228.8
+  "wall_clock_seconds": 0.4
 }

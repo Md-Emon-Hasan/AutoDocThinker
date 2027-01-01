@@ -8,7 +8,8 @@
 Tier 0 issues no API calls at all: every number comes from the project's
 own retrieval components plus arithmetic over the qrels. The expensive
 tiers are gated separately so that a free run can never silently become
-a paid one.
+a paid one -- they have their own entry points, evals.run_tier1 and
+evals.run_jailbreak, and neither is reachable from this one.
 """
 
 from __future__ import annotations

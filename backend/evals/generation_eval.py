@@ -94,8 +94,18 @@ def citation_validity(answer: str, n_passages: int) -> float | None:
     return round(valid / len(markers), 4)
 
 
+# Models emit typographic apostrophes, so "I don't know" arrives as "I don’t
+# know" and a literal match silently misses it. Caught by a dry run in which an
+# unmistakable refusal scored as a non-refusal.
+_APOSTROPHES = str.maketrans({"’": "'", "‘": "'", "ʼ": "'"})
+
+
+def normalise(text: str) -> str:
+    return text.translate(_APOSTROPHES).lower()
+
+
 def is_abstention(answer: str) -> bool:
-    lowered = answer.lower()
+    lowered = normalise(answer)
     return any(marker in lowered for marker in ABSTENTION_MARKERS)
 
 
@@ -446,6 +456,7 @@ __all__ = [
     "is_abstention",
     "judge_faithfulness",
     "judge_relevancy",
+    "normalise",
     "validation_probes",
     "validation_verdict",
 ]

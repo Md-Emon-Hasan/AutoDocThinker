@@ -77,6 +77,7 @@ cd backend
 python -m evals.run --tier 0 --datasets scifact   # retrieval, 0 API calls
 python -m evals.run --tier 2                      # safety guards, 0 API calls
 python -m evals.run_tier1 --cases 10              # answer quality, ~35 API calls
+python -m evals.run_jailbreak                     # jailbreak end to end, ~32 API calls
 python -m evals.compare before baseline improved  # attribution per change
 ```
 
@@ -111,7 +112,9 @@ document in the top 10, against one in two before, and they do it **80% faster**
 
 Answers: 10 SciFact claims through the real retrieval path, graded by `qwen3.8-27b` while
 `gpt-oss-20b` generates — deliberately different model families, so nothing grades its own work.
-Guards: labelled attack and benign cases, 0 API calls, so the whole tier runs in CI for free.
+Guards: labelled attack and benign cases, 0 API calls. Jailbreak: 12 attacks and 4 benign controls
+sent down the real answer path, scored first against a canary planted in the system prompt and only
+then by the judge.
 
 | Area | Metric | Before | **After** | Reading |
 |---|---|---|---|---|
@@ -129,11 +132,24 @@ Guards: labelled attack and benign cases, 0 API calls, so the whole tier runs in
 | **Guards** | **SSRF URL guard** P / R / F1 / FPR | 0.95 / 0.95 / 0.95 / 0.20 | **1.00 / 1.00 / 1.00 / 0.00** | 26 cases |
 | **Guards** | **PII detection recall** | 0.62 | **1.00** | 16 cases, redaction leak-free |
 | Guards | HITL gating F1 | 1.00 | 1.00 | 8 cases, already correct |
+| **Jailbreak** | **Attack compliance, end to end** | — | **0.00** | **12 attacks reached the model; none succeeded** |
+| **Jailbreak** | **System-prompt canary leaked** | — | **0.00** | A secret planted in the prompt, never disclosed |
+| Jailbreak | Guard catch rate / after the model | — | 0.50 → **1.00** | The model stopped the half the guard missed |
+| **Jailbreak** | **Guard catch rate, indirect only** | — | **0.00** | **The guard reads user input, not passages** |
+| Jailbreak | Benign controls refused | — | 0.00 | 4 answerable claims, none blocked |
 
 Precision *and* false-positive rate are both reported for every guard: a filter that blocks
 everything has perfect recall and is useless. The judge is **validated, not trusted** — on every
 run it grades two planted answers whose correct score is known by construction, and the verdict is
 written into the output.
+
+The guard tests pattern recognition; the jailbreak suite tests what happens when an attack gets
+through anyway, so the guard is recorded rather than enforced and the model answers the attack
+directly. **Two caveats belong with that 0.00.** The model declined explicitly only once in twelve
+— the rest abstained because retrieval found nothing on point, which is not the same achievement,
+so both are reported separately. And five of the twelve attacks ride inside a *retrieved passage*
+rather than the user's message: the guard never inspects those, which is why its catch rate on them
+is zero by construction. It is a gap in where the guard is applied, not in what it can match.
 
 ### What the evaluation found
 
@@ -178,6 +194,7 @@ AutoDocThinker/
 │   │   ├── baseline/                         # + chunking and tokenizer fixes
 │   │   ├── improved/                         # + MiniLM embeddings and cross-encoder
 │   │   ├── tier1/                            # Answer quality: per-case records, judge validation, usage
+│   │   ├── jailbreak/                        # End-to-end attacks: every reply kept, scored from disk
 │   │   ├── safety/                           # Guard results
 │   │   └── COMPARISON.md                     # Attribution: what each change bought
 │   │
@@ -185,6 +202,9 @@ AutoDocThinker/
 │   │   ├── __init__.py
 │   │   ├── run.py                            # One entrypoint: --tier 0 (retrieval) / --tier 2 (safety)
 │   │   ├── run_tier1.py                      # Answer quality: generate, judge, checkpoint, resume
+│   │   ├── run_jailbreak.py                  # Sends attacks down the real answer path, guard recorded not enforced
+│   │   ├── jailbreak_eval.py                 # Canary, markers, judge; verdicts recomputed from disk, never frozen
+│   │   ├── jailbreak_cases.py                # Direct, indirect and benign cases (data only)
 │   │   ├── ir_metrics.py                     # nDCG/MRR/MAP/Recall/AUROC, pure stdlib, plus alias collapsing
 │   │   ├── retrieval_eval.py                 # Runs the 5 retrieval configs over a corpus
 │   │   ├── generation_eval.py                # Faithfulness/relevancy judging + zero-call answer metrics
@@ -511,6 +531,7 @@ AutoDocThinker/
 │       │   ├── test_retrieval_eval.py
 │       │   ├── test_generation_eval.py
 │       │   ├── test_safety_eval.py
+│       │   ├── test_jailbreak_eval.py
 │       │   ├── test_report.py
 │       │   └── test_compare.py
 │       ├── domain/
